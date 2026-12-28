@@ -8,7 +8,7 @@ Each folder in `skills/` is one self-contained skill: a `SKILL.md` with a name, 
 
 | Skill | What it does |
 |---|---|
-| [move-agent-session](skills/move-agent-session/SKILL.md) | Moves running Claude Code, Codex and Antigravity sessions between tmux and Rex without opening a conversation twice |
+| [move-agent-session](skills/move-agent-session/SKILL.md) | Moves running Claude Code, Codex and Antigravity sessions between tmux and Rex without opening a conversation twice, keeping names, tabs and splits |
 
 ## Install
 

@@ -13,12 +13,13 @@ A running process cannot be handed from one multiplexer to the other. The conver
 
 | Situation | Do |
 |---|---|
-| Runs in tmux, wanted in Rex ("bring", "move", "open in Rex") | `move --to rex`: restarts it once, as a native Rex block without tmux |
+| "Bring my sessions to Rex" or "to tmux" | `move-all --to rex` or `--to tmux`: restarts each once, without tmux inside Rex. Keeps session names, tab names, tab order and splits |
+| Only some sessions are named | `move-all --to rex TARGET...`: moves only those, still with their names and places |
+| One session, to a place the user names | `move --to rex --session NAME` |
 | Runs in tmux, wanted in Rex but must not restart or must stay in tmux | `view`: a Rex block shows the same tmux process. Only if the user asks for that |
 | Runs in tmux with a view in Rex, wanted in a local terminal | Nothing to move: `tmux attach -t SESSION` |
-| Runs directly in Rex, wanted in tmux | `move --to tmux`: restarts it once |
 
-A request to bring sessions to Rex means `move`. Do not replace it with `view` to avoid the restart: the user then finds tmux inside Rex, with its own keys and size. If a session is not idle, say so and offer `--after-turn` or a view for that one. If the user changes places often, mention that keeping sessions in tmux with a `view` in Rex avoids further restarts, and let them choose.
+A request to bring sessions to Rex means `move-all`. Do not replace it with `view` to avoid the restart: the user then finds tmux inside Rex, with its own keys and size. If a session is not idle, say so and offer `--after-turn` or a view for that one. If the user changes places often, mention that keeping sessions in tmux with a `view` in Rex avoids further restarts, and let them choose.
 
 ## Steps
 
@@ -29,6 +30,9 @@ A request to bring sessions to Rex means `move`. Do not replace it with `view` t
 2. Match the user's words to rows by name and folder. If it is not clear which one they mean, ask.
 3. Show the plan with `--dry-run`, then run it without:
    ```sh
+   python3 scripts/agent_session.py move-all --to rex --dry-run
+   python3 scripts/agent_session.py move-all --to rex
+   python3 scripts/agent_session.py move-all --to tmux --only-session work
    python3 scripts/agent_session.py move SESSION --to tmux --session work --dry-run
    python3 scripts/agent_session.py move SESSION --to tmux --session work
    python3 scripts/agent_session.py move SESSION --to rex --session work
@@ -37,7 +41,13 @@ A request to bring sessions to Rex means `move`. Do not replace it with `view` t
    `SESSION` is a pid, a conversation id or an exact name. `--session` is the tmux or Rex session to put it in. A missing one is created.
 4. Tell the user where each session is now and the attach command that was printed. Report every refusal with its reason.
 
-To move several, move them one at a time and leave out those that are not idle.
+## What move-all keeps
+
+- A tmux session becomes a Rex session with the same name, or the other way round. Each tab keeps its name, order and splits. A tab nobody named gets the name of its agent.
+- It saves the layout first, moves the agents one at a time, then rebuilds tabs and splits around the running programs.
+- Agents that are not idle stay where they are. Run the same command again later, or pass `--after-turn`, and they get their old place in the layout.
+- Shells and other programs do not move. Their neighbours take the space. Zoom and the focused pane are not restored either.
+- `--close-old` closes each old pane or block that holds at most an idle shell. Without it, a later move back adds tabs next to the empty old ones. Offer it, and use it only if the user agrees, since the scrollback of those shells is lost.
 
 **Moving the session you run in** ends you. Pass `--after-turn`, tell the user where to look and where the log is, and end your turn. A helper moves the session when it is idle.
 
@@ -47,7 +57,7 @@ To move several, move them one at a time and leave out those that are not idle.
 - Background commands of a Claude Code or agy session end with it.
 - Options such as the model are passed on. A mode changed inside the session, such as the permission mode, may not be: check it afterwards. The dry run lists options that are not passed on.
 - The old tmux pane or Rex block may stay open with an empty shell. Do not close it without being asked.
-- Each session gets its own Rex window, named after it. When the agent ends, the block stays open with its last output but has no shell.
+- `move` gives each session a new window, named after it. When the agent ends, the block stays open with its last output but has no shell.
 - After moving sessions that had a view, the old view blocks show only empty shells. Name them and offer to close them.
 
 ## When it refuses

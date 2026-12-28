@@ -419,15 +419,22 @@ def check_movable(s, force):
         raise Stop(f"Its folder {s['cwd']} no longer exists.")
 
 
-def move(s, to, session, force, dry_run):
+def clean(name):
+    """A name both multiplexers accept. tmux expands #{...} and #(...) in names."""
+    return re.sub(r"[^\w .-]", "", name or "").strip()[:40]
+
+
+def own_label(s):
+    return clean(s["name"]) or clean(os.path.basename(s["cwd"])) or s["tool"]
+
+
+def move(s, to, session, force, dry_run, label=None):
     check_movable(s, force)
     if s["place"] == to:
         raise Stop(f"Already in {s['at']['label']}.")
     session = check_destination(to, session)
     command, shown, dropped = resume_command(s)
-    label = (s["name"] or os.path.basename(s["cwd"]) or s["tool"])[:40]
-    # tmux expands #{...} and #(...) in names
-    label = re.sub(r"[^\w .-]", "", label) or s["tool"]
+    label = label or own_label(s)
     print(f"{s['tool']} {s['id']} ({label})\n  from:   {s['at']['label']}, pid {s['pid']}, {s['state']}"
           f"\n  to:     {to}, session {session}\n  folder: {s['cwd']}\n  runs:   {' '.join(shown)}")
     if dropped:
@@ -480,12 +487,324 @@ def view(s, session, dry_run):
     print(f"Viewing in {where}. {how}\n  To leave, detach (prefix, then d) or close the block. Do not use /exit there: it ends the session.")
 
 
-def after_turn(args, s, minutes=30):
-    """Go on in a process of its own once the session is idle, because moving it ends this one."""
-    log = Path(tempfile.mkdtemp(prefix="agent-session-")) / "move.log"
-    if os.fork():
-        print(f"The move starts when this session is idle, within {minutes} minutes. Log: {log}")
+# ---- whole sessions: names, tabs and splits ------------------------------
+#
+# A layout is a tree: {"id": conversation} or {"dir": "h"|"v", "parts": [[share, tree], ...]}.
+# "h" is side by side. It is saved before the first move, so that a session that
+# was busy can still get its place later.
+
+def saved_layouts():
+    base = os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state"
+    return Path(base) / "move-agent-session" / "layouts.json"
+
+
+def load_plans():
+    try:
+        return json.loads(saved_layouts().read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def save_plans(plans):
+    path = saved_layouts()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(plans, indent=1))
+    tmp.replace(path)
+
+
+def tmux_tree(text):
+    """Read tmux's window_layout, such as 'ab12,80x24,0,0{40x24,0,0,1,39x24,41,0,2}'."""
+    pos = text.index(",") + 1
+
+    def cell():
+        nonlocal pos
+        m = re.compile(r"(\d+)x(\d+),\d+,\d+").match(text, pos)
+        w, h = int(m[1]), int(m[2])
+        pos = m.end()
+        if text[pos:pos + 1] in ("{", "["):
+            direction, parts = ("h" if text[pos] == "{" else "v"), []
+            while text[pos] not in "}]":
+                pos += 1
+                cw, ch, tree = cell()
+                parts.append([cw if direction == "h" else ch, tree])
+            pos += 1
+            return w, h, {"dir": direction, "parts": parts}
+        m = re.compile(r",(\d+)").match(text, pos)
+        pos = m.end()
+        return w, h, {"pane": "%" + m[1]}
+    return cell()[2]
+
+
+def rex_tree(node):
+    if "split" not in node:
+        return {"pane": node["block_id"]}
+    s = node["split"]
+    return {"dir": "h" if s["direction"] == "horizontal" else "v",
+            "parts": [[s["ratio"], rex_tree(s["before"])], [1 - s["ratio"], rex_tree(s["after"])]]}
+
+
+def prune(tree, keep):
+    """Keep the leaves for which keep(leaf) gives a new leaf. Their neighbours take the space."""
+    if "parts" not in tree:
+        return keep(tree)
+    parts = [[share, new] for share, sub in tree["parts"] if (new := prune(sub, keep))]
+    if len(parts) < 2:
+        return parts[0][1] if parts else None
+    return {"dir": tree["dir"], "parts": parts}
+
+
+def leaves(tree):
+    return [i for _, sub in tree["parts"] for i in leaves(sub)] if "parts" in tree else [tree["id"]]
+
+
+def snapshot(all_, place):
+    """The sessions, tabs and splits in one multiplexer that contain agents."""
+    here = {(s["at"]["pane"] if place == "tmux" else s["at"]["block"]): s
+            for s in all_ if s["place"] == place and s["id"]}
+    raw = []  # (session name, tab name or "", tree)
+    if place == "tmux":
+        servers = {tuple(s["at"]["tmux"]) for s in here.values()}
+        for cmd in sorted(servers):
+            seen, rows = set(), []
+            # Tabs come last because their names may hold any character.
+            fmt = "\t".join("#{%s}" % f for f in ("window_id", "session_group", "session_name", "automatic-rename",
+                                                 "window_layout", "window_name"))
+            for line in run(*cmd, "list-windows", "-a", "-F", fmt).splitlines():
+                rows.append(line.split("\t", 5))
+            # A view is a grouped session: prefer the one the group is named after.
+            rows.sort(key=lambda r: (r[1] != r[2] and bool(r[1])))
+            for wid, _, session, auto, layout, name in rows:
+                if wid not in seen:
+                    seen.add(wid)
+                    raw.append((session, "" if auto == "1" else name, tmux_tree(layout)))
+    else:
+        for k in rex_sessions():
+            d = json.loads(rex("window", "ls", "-s", k["session_id"], "--json"))
+            for w in d["windows"]:
+                name = "" if re.fullmatch(r"Window [0-9a-f]{8}", w["label"]) else w["label"]
+                for layer in w["layers"]:
+                    raw.append((k["label"], name, rex_tree(layer["layout"])))
+            for b in json.loads(rex("block", "ls", "-s", k["session_id"], "--json"))["blocks"]:
+                if not b.get("window_id"):
+                    raw.append((k["label"], "", {"pane": b["block_id"]}))
+    out, others = {}, {}
+    for session, name, tree in raw:
+        def agent(leaf):
+            s = here.get(leaf["pane"])
+            dropped.append(leaf) if not s else None
+            return {"id": s["id"], "name": own_label(s)} if s else None
+        dropped = []
+        tree = prune(tree, agent)
+        if not tree:
+            continue
+        others[session] = others.get(session, 0) + len(dropped)
+        first = tree
+        while "parts" in first:
+            first = first["parts"][0][1]
+        out.setdefault(session, []).append(
+            {"name": clean(name) or first["name"], "tree": tree})
+    return out, others
+
+
+def make_plans(all_, to, only_sessions=(), only_ids=()):
+    """What to move: source session name -> {to, target, tabs}. Reuses a plan that is half done."""
+    live, others = snapshot(all_, "tmux" if to == "rex" else "rex")
+    there = {s["id"] for s in all_ if s["place"] == to}
+    saved, plans = load_plans(), {}
+    for session, tabs in live.items():
+        ids = {i for t in tabs for i in leaves(t["tree"])}
+        if (only_sessions and session not in only_sessions) or (only_ids and not ids & set(only_ids)):
+            continue
+        old = saved.get(session)
+        known = {i for t in old["tabs"] for i in leaves(t["tree"])} if old else set()
+        if old and old["to"] == to and ids <= known and known & there:
+            plans[session] = old
+        else:
+            target = session if to == "rex" else re.sub(r"[:.]", "-", session)
+            plans[session] = {"to": to, "target": target, "tabs": tabs}
+    missing = set(only_sessions) - set(plans)
+    if missing:
+        raise Stop(f"No agents to move in session {', '.join(sorted(missing))}. Found: {', '.join(live) or 'none'}")
+    return plans, sum(others[p] for p in plans)
+
+
+def arrange(plan, all_=None):
+    """Put the agents of a plan that have arrived into its tabs and splits. Restarts nothing."""
+    to, target = plan["to"], plan["target"]
+    at = {s["id"]: s["at"] for s in all_ or sessions() if s["place"] == to}
+    session, previous = target, None
+    if to == "rex":
+        session = next((k["session_id"] for k in rex_sessions() if target in (k["label"], k["session_id"])), None)
+        inside = {b["block_id"] for b in json.loads(rex("block", "ls", "-s", session, "--json"))["blocks"]} if session else set()
+        at = {i: a["block"] for i, a in at.items() if a["block"] in inside}
+    else:
+        at = {i: a["pane"] for i, a in at.items() if a["session"] == target and a["tmux"] == ["tmux"]}
+    for tab in plan["tabs"]:
+        tree = prune(tab["tree"], lambda leaf: leaf if leaf["id"] in at else None)
+        if not tree:
+            continue
+        ids = leaves(tree)
+        first = at[ids[0]]
+        if to == "tmux":
+            if len(ids) > 1 and not run("tmux", "list-clients", "-t", f"={target}", check=False):
+                # Nobody looks at it: make room, or tmux refuses to split small panes.
+                run("tmux", "resize-window", "-t", first, "-x", "250", "-y", "100", check=False)
+                run("tmux", "set-option", "-wu", "-t", first, "window-size", check=False)
+        for i in ids[1:]:
+            if to == "rex":
+                rex("api", "call", "session.detach_block", json.dumps({"session_id": session, "block_id": at[i]}))
+            elif run("tmux", "display-message", "-p", "-t", at[i], "#{window_panes}").strip() != "1":
+                run("tmux", "break-pane", "-d", "-s", at[i])
+
+        def place(tree, spot):
+            """The block at spot fills the whole area of tree. Split it into the parts."""
+            if "parts" not in tree:
+                return
+            (share, head), *rest = tree["parts"]
+            left = sum(p[0] for p in rest)
+            tail = rest[0][1] if len(rest) == 1 else {"dir": tree["dir"], "parts": rest}
+            other = at[leaves(tail)[0]]
+            pct = min(99, max(1, round(100 * left / (share + left))))
+            if to == "rex":
+                # The move command of the CLI refuses a detached block, the API does not.
+                rex("api", "call", "session.move_block", json.dumps({
+                    "session_id": session, "block_id": other, "anchor_block_id": spot, "side": "after",
+                    "direction": "horizontal" if tree["dir"] == "h" else "vertical", "ratio": 1 - pct / 100}))
+            else:
+                run("tmux", "join-pane", "-d", "-" + tree["dir"], "-l", f"{pct}%", "-s", other, "-t", spot)
+            place(head, spot)
+            place(tail, other)
+        place(tree, first)
+
+        if to == "rex":
+            blocks = json.loads(rex("block", "ls", "-s", session, "--json"))["blocks"]
+            window = next(b["window_id"] for b in blocks if b["block_id"] == first)
+            rex("window", "rename", window, tab["name"], "-s", session)
+            if previous:
+                rex("window", "move", window, "--after", previous, "-s", session)
+        else:
+            window = run("tmux", "display-message", "-p", "-t", first, "#{window_id}").strip()
+            run("tmux", "rename-window", "-t", window, tab["name"])
+            if previous:
+                run("tmux", "move-window", "-d", "-a", "-s", window, "-t", previous)
+        previous = window
+
+
+def close_old(s):
+    """Close the place a session has left, if at most an idle shell remains there."""
+    time.sleep(0.5)
+    left = [int(p) for p in filter(str.isdigit, os.listdir("/proc")) if link(p, "fd/0") == s["tty"]]
+    names = [read(p, "comm").strip() for p in left]
+    if len(left) > 1 or any(n not in ("sh", "dash", "bash", "zsh", "fish") for n in names):
+        print(f"  {s['at']['label']} stays open: {', '.join(names)} still run there.")
+    elif s["place"] == "tmux":
+        run(*s["at"]["tmux"], "kill-pane", "-t", s["at"]["pane"], check=False)
+    else:
+        for k in rex_sessions():
+            blocks = json.loads(rex("block", "ls", "-s", k["session_id"], "--json"))["blocks"]
+            if any(b["block_id"].split(":")[-1] == s["at"]["block"].split(":")[-1] for b in blocks):
+                rex("block", "close", s["at"]["block"], "-s", k["session_id"], check=False)
+
+
+def show_plan(session, plan, all_, ids=()):
+    by_id = {s["id"]: s for s in all_}
+    print(f"{session} -> {plan['to']} session {plan['target']}")
+
+    def line(tree, depth):
+        if "parts" in tree:
+            print("  " * depth + ("side by side:" if tree["dir"] == "h" else "one above the other:"))
+            for _, sub in tree["parts"]:
+                line(sub, depth + 1)
+        else:
+            s = by_id.get(tree["id"])
+            state = "not running" if not s else "already there" if s["place"] == plan["to"] else \
+                "stays" if ids and s["id"] not in ids else s["state"]
+            print("  " * depth + f"{tree['name']} ({state})")
+    for tab in plan["tabs"]:
+        print(f"  tab {tab['name']}")
+        line(tab["tree"], 2)
+
+
+def move_all(args):
+    all_ = sessions()
+    ids = [pick(t)["id"] for t in args.targets]
+    plans, others = make_plans(all_, args.to, args.only_session or (), ids)
+    if not plans:
+        raise Stop(f"No agent sessions to move to {args.to}.")
+    for session, plan in plans.items():
+        show_plan(session, plan, all_, ids)
+    if others:
+        print(f"{others} other panes in these tabs, such as shells, will not move. Their neighbours take the space.")
+    if args.dry_run:
+        print("Dry run: nothing changed.")
         return
+    check_destination(args.to, next(iter(plans.values()))["target"])
+    save_plans({**load_plans(), **plans})
+    todo = [(session, i) for session, plan in plans.items() for tab in plan["tabs"] for i in leaves(tab["tree"])
+            if (not ids or i in ids) and any(s["id"] == i and s["place"] not in (args.to, "other") for s in all_)]
+
+    def attempt(session, i, quiet=False):
+        """True when done, False when it has to wait."""
+        s = next((s for s in sessions() if s["id"] == i and s["place"] != args.to), None)
+        if not s:
+            return True
+        if s["self"] or (s["state"] != "idle" and not s["shared"]):
+            if not quiet:
+                print(f"Left for now: {own_label(s)} is {'the session that runs this' if s['self'] else s['state']}.")
+            return False
+        move(s, args.to, plans[session]["target"], False, False)
+        if args.close_old:
+            close_old(s)
+        return True
+
+    waiting = []
+    try:
+        for session, i in todo:
+            if not attempt(session, i):
+                waiting.append((session, i))
+    finally:
+        # Also after a failure: what has moved should be where it belongs.
+        for plan in plans.values():
+            arrange(plan)
+    print(f"{len(todo) - len(waiting)} moved, {len(waiting)} left. Names, tabs and splits are restored.")
+    if not waiting:
+        return
+    if not args.after_turn:
+        print("Run the same command again when they are idle, or pass --after-turn. They get their old place.")
+        return
+    if not in_background(30):
+        return
+
+    def wait():
+        end, calm = time.time() + 30 * 60, {}
+        while waiting and time.time() < end:
+            time.sleep(2)
+            now = {s["id"]: s for s in sessions() if s["place"] != args.to}
+            for session, i in list(waiting):
+                s = now.get(i)
+                calm[i] = calm.get(i, 0) + 1 if s and s["state"] == "idle" else 0
+                if s is None or calm[i] >= 3:
+                    waiting.remove((session, i))
+                    if s:
+                        try:
+                            attempt(session, i, quiet=True)
+                            arrange(plans[session])
+                        except Stop as e:
+                            print(f"Not moved: {own_label(s)}: {e}")
+                    sys.stdout.flush()
+        if waiting:
+            raise Stop(f"{len(waiting)} did not become idle in time and were not moved.")
+    finish(wait)
+
+
+def in_background(minutes):
+    """Go on in a process of its own, because moving a session ends what runs in it. True in that process."""
+    log = Path(tempfile.mkdtemp(prefix="agent-session-")) / "move.log"
+    sys.stdout.flush()
+    if os.fork():
+        print(f"The move starts when the session is idle, within {minutes} minutes. Log: {log}")
+        return False
     os.setsid()
     if os.fork():
         os._exit(0)
@@ -493,8 +812,26 @@ def after_turn(args, s, minutes=30):
     os.dup2(os.open(os.devnull, os.O_RDONLY), 0)
     os.dup2(out, 1)
     os.dup2(out, 2)
+    return True
+
+
+def finish(work):
     code = 1
     try:
+        work()
+        code = 0
+    except Exception as e:  # the log is the only place anyone can see it
+        print(f"Not moved: {e}")
+    sys.stdout.flush()
+    os._exit(code)
+
+
+def after_turn(args, s, minutes=30):
+    if not in_background(minutes):
+        return
+
+    def wait():
+        nonlocal s
         end, calm = time.time() + minutes * 60, 0
         while calm < 3:
             if time.time() > end:
@@ -504,11 +841,7 @@ def after_turn(args, s, minutes=30):
             s["id"] = s["id"] or args.id
             calm = calm + 1 if s["state"] == "idle" else 0
         move(s, args.to, args.session, False, False)
-        code = 0
-    except Exception as e:  # the log is the only place anyone can see it
-        print(f"Not moved: {e}")
-    sys.stdout.flush()
-    os._exit(code)
+    finish(wait)
 
 
 def show(all_, as_json):
@@ -542,11 +875,20 @@ def main():
             c.add_argument("--id", help="conversation id, if the list shows ?")
             c.add_argument("--force", action="store_true", help="move although it is not idle; its running work is lost")
             c.add_argument("--after-turn", action="store_true", help="wait in the background until it is idle, then move")
+    c = sub.add_parser("move-all", help="move whole sessions and keep their names, tabs and splits")
+    c.add_argument("targets", nargs="*", help="only these agents: pid, id or exact name (default: all)")
+    c.add_argument("--to", choices=("tmux", "rex"), required=True)
+    c.add_argument("--only-session", action="append", metavar="NAME", help="only this tmux or Rex session (repeatable)")
+    c.add_argument("--dry-run", action="store_true", help="only show the layout and what would happen")
+    c.add_argument("--after-turn", action="store_true", help="move those that are not idle later, in the background")
+    c.add_argument("--close-old", action="store_true", help="close each old pane or block that holds only an idle shell")
     args = p.parse_args()
     if not os.path.isdir("/proc/self/fd"):
         raise Stop("This needs /proc. Run it on the Linux machine where the sessions run.")
     if args.command == "list":
         return show(sessions(), args.json)
+    if args.command == "move-all":
+        return move_all(args)
     s = pick(args.target)
     if args.command == "view":
         return view(s, args.session, args.dry_run)
