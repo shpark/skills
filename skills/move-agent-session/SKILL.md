@@ -13,12 +13,12 @@ A running process cannot be handed from one multiplexer to the other. The conver
 
 | Situation | Do |
 |---|---|
-| Runs in tmux, wanted in Rex | `view`: a Rex block shows the same process. Nothing restarts, even in the middle of work |
+| Runs in tmux, wanted in Rex ("bring", "move", "open in Rex") | `move --to rex`: restarts it once, as a native Rex block without tmux |
+| Runs in tmux, wanted in Rex but must not restart or must stay in tmux | `view`: a Rex block shows the same tmux process. Only if the user asks for that |
 | Runs in tmux with a view in Rex, wanted in a local terminal | Nothing to move: `tmux attach -t SESSION` |
 | Runs directly in Rex, wanted in tmux | `move --to tmux`: restarts it once |
-| Runs in tmux, must run in Rex itself | `move --to rex`, only if the user asks for that and not for a view |
 
-If the user changes places often, recommend keeping sessions in tmux and using `view` in Rex. Then only the first move restarts anything.
+A request to bring sessions to Rex means `move`. Do not replace it with `view` to avoid the restart: the user then finds tmux inside Rex, with its own keys and size. If a session is not idle, say so and offer `--after-turn` or a view for that one. If the user changes places often, mention that keeping sessions in tmux with a `view` in Rex avoids further restarts, and let them choose.
 
 ## Steps
 
@@ -31,7 +31,8 @@ If the user changes places often, recommend keeping sessions in tmux and using `
    ```sh
    python3 scripts/agent_session.py move SESSION --to tmux --session work --dry-run
    python3 scripts/agent_session.py move SESSION --to tmux --session work
-   python3 scripts/agent_session.py view SESSION --session REX_SESSION
+   python3 scripts/agent_session.py move SESSION --to rex --session work
+   python3 scripts/agent_session.py view SESSION --session work
    ```
    `SESSION` is a pid, a conversation id or an exact name. `--session` is the tmux or Rex session to put it in. A missing one is created.
 4. Tell the user where each session is now and the attach command that was printed. Report every refusal with its reason.
@@ -46,6 +47,8 @@ To move several, move them one at a time and leave out those that are not idle.
 - Background commands of a Claude Code or agy session end with it.
 - Options such as the model are passed on. A mode changed inside the session, such as the permission mode, may not be: check it afterwards. The dry run lists options that are not passed on.
 - The old tmux pane or Rex block may stay open with an empty shell. Do not close it without being asked.
+- Each session gets its own Rex window, named after it. When the agent ends, the block stays open with its last output but has no shell.
+- After moving sessions that had a view, the old view blocks show only empty shells. Name them and offer to close them.
 
 ## When it refuses
 

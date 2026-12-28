@@ -319,25 +319,37 @@ def check_destination(to, session):
     raise Stop("Pass --session. Rex sessions: " + (", ".join(k["label"] for k in known) or "none"))
 
 
+def name_rex_window(session, block, label):
+    """Best effort: a missing name must not make a finished move look failed."""
+    try:
+        blocks = json.loads(rex("block", "ls", "-s", session, "--json"))["blocks"]
+        window = next(b["window_id"] for b in blocks if b["block_id"] == block)
+        rex("window", "rename", window, label, "-s", session)
+        rex("block", "rename", block, label, "-s", session, check=False)
+    except (Stop, KeyError, ValueError, StopIteration, subprocess.TimeoutExpired):
+        pass
+
+
 def open_terminal(to, session, label, cwd, command):
     """Run command in a new tmux window or Rex block. Returns where it is."""
-    # A shell stays behind, so that an error message can still be read.
-    argv = ["sh", "-c", '"$@"; exec "${SHELL:-sh}"', "sh", *command]
     if to == "tmux":
+        # A shell stays behind, so that an error message can still be read.
+        argv = ["sh", "-c", '"$@"; exec "${SHELL:-sh}"', "sh", *command]
         fmt = "#{session_name}:#{window_index}"
         if run("tmux", "ls", "-F", "#{session_name}", check=False).splitlines().count(session):
             where = run("tmux", "new-window", "-d", "-P", "-F", fmt, "-t", f"={session}:", "-n", label, "-c", cwd, *argv)
         else:
             where = run("tmux", "new-session", "-d", "-P", "-F", fmt, "-s", session, "-n", label, "-c", cwd, *argv)
         return f"tmux {where.strip()}", f"tmux attach -t '{where.strip()}'"
-    ids = {k["label"] for k in rex_sessions()} | {k["session_id"] for k in rex_sessions()}
-    if session in ids:
-        out = json.loads(rex("run", "-s", session, "--label", label, "--focus=false", "--shell=none", "-c", cwd,
-                             "--json", "--", *argv))
-        block = out["block_ids"][0]
+    # No wrapping shell here: Rex apps name a terminal after its program, and would show "sh" or "dash".
+    # --keep-open leaves an error message readable instead.
+    start = ["--keep-open", "--shell=none", "-c", cwd, "--json", "--", *command]
+    known = {k["label"] for k in rex_sessions()} | {k["session_id"] for k in rex_sessions()}
+    if session in known:
+        block = json.loads(rex("run", "-s", session, "--label", label, "--focus=false", *start))["block_ids"][0]
     else:
-        out = json.loads(rex("new", session, "--shell=none", "-c", cwd, "--json", "--", *argv))
-        block = out["initial_windows"][0]["block_ids"][0]
+        block = json.loads(rex("new", session, *start))["initial_windows"][0]["block_ids"][0]
+    name_rex_window(session, block, label)
     return f"rex block {block[-6:]}", f"open that block in a Rex client (full id {block})"
 
 
