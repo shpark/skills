@@ -54,7 +54,7 @@ Sections are those of the specification that this was built from. Tests run with
 - `/r draft` and `/r auto` with approval on GitHub, PRs from forks, PRs with more than 100 comments (only the last 100 are read).
 - The situations in `tests/scenarios.md` were asked once each, not three times. B2, B4 to B6, B10 to B12, B14, C2, C4 and G8 of the verification were not asked.
 
-Run on GitHub, in a private test repository on 2026-12-31, with a person in the place of the PR session: check, ticks, `/r`, `/a help`, review, answer in a thread, closing it, refusing a second post, refusing to push in mode `human`, push and answer after `/a auto`.
+Run on GitHub, in a private test repository on 2026-12-31, with the building session typing the commands that a PR session would run: check, ticks, `/r`, `/a help`, review, answer in a thread, closing it, refusing a second post, refusing to push in mode `human`, push and answer after `/a auto`.
 
 ## Different from the specification
 
