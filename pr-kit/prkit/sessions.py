@@ -13,6 +13,14 @@ DENY = ["Bash(gh pr merge *)", "Bash(gh pr close *)", "Bash(gh pr review *)", "B
         "Bash(gh pr edit *)", "Bash(git push *)"]
 
 
+def allow(name, side):
+    """What a PR session needs all the time. Writing for the author side stays with the permission mode."""
+    words = ["show", "end", "status"] + (["review", "reply", "comment", "resolve"] if side == "review" else [])
+    drafts = f"/{home().resolve() / 'drafts' / name}/**"        # a rule with // is an absolute path
+    return [f"Bash(python3 {ROOT / 'kit'} {w} *)" for w in words] + \
+        [f"Read({drafts})", f"Edit({drafts})", f"Read(/{ROOT}/**)"]
+
+
 def run(*cmd, cwd=None, check=True):
     try:
         p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=120)
@@ -97,7 +105,7 @@ def hand_over(config, key, side, text):
     else:
         flags = ["--model", config["model"]] if config["model"] else []
         out = run("claude", "--bg", "--name", name, "--permission-mode", config["permission_mode"], *flags,
-                  "--add-dir", str(home()), "--settings", json.dumps({"permissions": {"deny": DENY}}),
+                  "--settings", json.dumps({"permissions": {"allow": allow(name, side), "deny": DENY}}),
                   text, cwd=worktree(name)).stdout
         how = "started"
     found = re.search(r"backgrounded · (\w+)", out)

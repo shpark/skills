@@ -33,7 +33,7 @@ if "-X" in a:
     if d.get("refuse"): sys.exit("HTTP 422 simulated")
     (w / "writes").open("a").write(json.dumps([a[a.index("-X") + 1], a[a.index("-X") + 2], json.load(sys.stdin)]) + "\\n")
     out({"html_url": "https://x/new"})
-if "/files" in " ".join(a): out([d["files"]])
+if "/files" in " ".join(a): [print(json.dumps(f)) for f in d["files"]]; sys.exit()
 if "/reactions" in " ".join(a): out([])
 if "/pulls/comments/" in a[1]: out(d["comment"])
 sys.exit("fake gh: " + " ".join(a))

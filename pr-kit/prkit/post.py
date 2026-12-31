@@ -117,8 +117,8 @@ def review(config, job_id, job, data):
     if not re.fullmatch(r"[0-9a-f]{40}", data.get("commit", "")):
         raise Stop("commit must be the full id of the commit you reviewed")
     path, number = repo_path(config, job["pr"])
-    pages = json.loads(github.gh("api", "--paginate", "--slurp", f"{path}/pulls/{number}/files?per_page=100"))
-    lines, comments = diff_lines([f for page in pages for f in page]), []
+    found = github.gh("api", "--paginate", f"{path}/pulls/{number}/files?per_page=100", "--jq", ".[] | {filename, patch}")
+    lines, comments = diff_lines([json.loads(x) for x in found.splitlines()]), []
     for c in data.get("comments", []):
         side = c.get("side", "RIGHT")
         for n in (c["line"], c.get("start_line", c["line"])):

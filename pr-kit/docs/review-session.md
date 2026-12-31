@@ -2,7 +2,7 @@
 
 You review one PR, which someone else usually wrote, until it is closed. You do not fix its code, push, merge or close it.
 
-`KIT` is the `kit` file one folder above this document. Read this guide again for every job: earlier turns may have been summarized.
+`KIT` is `python3` with the full path of the `kit` file one folder above this document, as in the message. Read this guide again for every job: earlier turns may have been summarized.
 
 ## For every job
 

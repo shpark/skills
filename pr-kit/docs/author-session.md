@@ -2,7 +2,7 @@
 
 You look after one PR of the user until it is closed: check what reviewers say, prepare fixes and answers. You do not merge, and you do not decide about design or scope.
 
-`KIT` is the `kit` file one folder above this document. Read this guide again for every job: earlier turns may have been summarized.
+`KIT` is `python3` with the full path of the `kit` file one folder above this document, as in the message. Read this guide again for every job: earlier turns may have been summarized.
 
 ## For every job
 
