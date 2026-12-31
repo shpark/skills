@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""pr-kit: one command for the dispatchers, the PR sessions and the user."""
+import argparse
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from prkit import core, desk, github, jobs, post, sessions  # noqa: E402
+
+
+def text_of(o):
+    return sys.stdin.read() if o.file == "-" else Path(o.file).read_text()
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    def add(name, help, *args):
+        p = sub.add_parser(name, help=help)
+        for a in args:
+            p.add_argument(a, **({"choices": ("review", "author")} if a == "side" else {}))
+        return p
+
+    add("check", "check settings, login and tools; changes nothing")
+    add("tick", "print what is new, one line each", "side")
+    add("start", "take a job and hand it to its PR session", "side", "job")
+    add("again", "hand a stale job over once more", "side", "job")
+    add("show", "a job with the current state of its PR, as JSON", "job")
+    p = add("end", "end a job, or let it wait for the user", "job")
+    p.add_argument("--as", dest="state", choices=("done", "waiting", "parked", "dropped"), default="done")
+    p.add_argument("--note", default="")
+    add("cron", "remember that the cron task of a dispatcher was just made", "side")
+    p = sub.add_parser("desk", help="shared devices: message, before, sweep, skip, free, newcomers")
+    p.add_argument("do", choices=("message", "before", "sweep", "skip", "free", "newcomers"))
+    p.add_argument("device", nargs="?", default="")
+    p.add_argument("--from", dest="sender", default="", help="name of the session that asks")
+    p.add_argument("--direct", action="store_true", help="the desk is off: lend only what is free, never queue")
+    p.add_argument("--state", default="", help="state of the device")
+    add("status", "jobs, dispatchers and sessions")
+    p = add("open", "open the PR session beside this terminal", "side", "pr")
+    p.add_argument("--print", action="store_true", help="only print the command")
+    for name, help, args in (("review", "post a review from a JSON file", ["job"]),
+                             ("reply", "answer in a review thread", ["job", "comment"]),
+                             ("comment", "write in the PR conversation", ["job"]),
+                             ("resolve", "close a thread of the reviewer side", ["job", "thread"]),
+                             ("push", "push the worktree of an author job", ["job"])):
+        p = add(name, "WRITES TO GITHUB: " + help, *args)
+        p.add_argument("--dry-run", action="store_true", help="show the request, send nothing")
+        if name in ("review", "reply", "comment"):
+            p.add_argument("--file", required=True, help="the text (JSON for review), - for stdin")
+        if name in ("reply", "comment", "push"):
+            p.add_argument("--approved", metavar="WORDS", help="what the user said in this session to approve it")
+        if name == "push":
+            p.add_argument("--rewrite", action="store_true", help="allow changed history, with a lease")
+    o = ap.parse_args()
+    config = core.load_config()
+    post.DRY = getattr(o, "dry_run", False)
+
+    if o.cmd == "check":
+        who = json.loads(github.gh("api", "user"))["login"]
+        if who.lower() != config["account"].lower():
+            raise core.Stop(f"gh is logged in as {who}, config.json says {config['account']}")
+        for repo, r in config["repos"].items():
+            github.list_open(config, repo)
+            sessions.run("git", "rev-parse", "--git-dir", cwd=Path(r["path"]).expanduser())
+        sessions.listing()
+        print(f"OK {who}, {len(config['repos'])} repositories, state in {core.home()}")
+    elif o.cmd == "tick":
+        print("\n".join(jobs.tick(o.side, config)) or f"IDLE {o.side} (still failing, already reported)")
+    elif o.cmd == "start":
+        print(jobs.start(o.side, o.job, config))
+    elif o.cmd == "again":
+        print(jobs.again(o.side, o.job, config))
+    elif o.cmd == "cron":
+        with core.edit_table("health") as health:
+            health.setdefault(o.side, {}).update(cron=time.time(), tried=time.time())
+        print(f"NOTED {o.side}")
+    elif o.cmd == "desk":
+        rows = sessions.listing()
+        if o.do == "newcomers":
+            ours = set(core.read_table("sessions")) | {"device-desk", "pr-review-desk", "pr-author-desk"}
+            print(desk.newcomers(rows, ours))
+            return
+        base = (desk.load_devices(), rows, time.time(), config["restore_minutes"] * 60)
+        if o.do == "message":                    # from stdin, so that no shell reads the text
+            print(desk.message(*base, o.sender, sys.stdin.read(), o.direct))
+        elif o.do == "before":
+            print(desk.before(*base, o.sender, o.device, o.state))
+        elif o.do == "sweep":
+            print(desk.sweep(*base))
+        elif o.do == "skip":
+            print(desk.skip(*base, o.device, o.sender))
+        else:
+            print(desk.free(*base, o.device, o.state))
+        if config["notices_command"]:
+            jobs.sync_notices("desk", config["notices_command"], desk.wanted_notices())
+    elif o.cmd == "show":
+        job = jobs.get(o.job)
+        pr = github.read_pr(config, job["pr"])
+        name = sessions.name_of(job["pr"], job["side"])
+        drafts = core.home() / "drafts" / name
+        drafts.mkdir(parents=True, exist_ok=True)
+        print(json.dumps(dict(job={"id": o.job, **job}, mode=jobs.author.mode(pr, config["account"]),
+                              worktree=str(sessions.worktree(name)),
+                              drafts=str(drafts), pr=pr), ensure_ascii=False, indent=1))
+    elif o.cmd == "end":
+        print(jobs.end(o.job, o.state, o.note, config))
+    elif o.cmd == "status":
+        now = time.time()
+        for side, h in core.read_table("health").items():
+            print(f"{side} dispatcher: last tick {int((now - h['tried']) / 60)} min ago" + (f", failing: {h['failed']}" if h.get("failed") else ""))
+        rows = sessions.listing()
+        for job_id, j in core.read_table("jobs").items():
+            if j["state"] in ("queued", "running", "waiting", "parked"):
+                row = sessions.find(sessions.name_of(j["pr"], j["side"]), rows) or {}
+                print(f"{j['state']:8} {j['pr']} {job_id} session={row.get('state', 'none')} {j.get('note', '')}")
+    elif o.cmd == "open":
+        row = sessions.find(sessions.name_of(o.pr, o.side))
+        if not row:
+            raise core.Stop(f"no {o.side} session for {o.pr} yet: comment /r on the PR, or wait for the next tick")
+        command = [*config["open_command"], "claude", "attach", row["id"]]
+        print(" ".join(command))
+        if not o.print:
+            if not config["open_command"]:
+                raise core.Stop("open_command is empty in config.json: run the command above yourself")
+            sessions.run(*command)
+    elif o.cmd in ("review", "reply", "comment", "resolve", "push"):
+        job = jobs.get(o.job)
+        if job["state"] not in ("running", "waiting", "parked"):
+            raise core.Stop(f"{o.job} is {job['state']}, so it may not write")
+        if o.cmd == "review":
+            print(post.review(config, o.job, job, json.loads(text_of(o))))
+        elif o.cmd == "reply":
+            print(post.reply(config, o.job, job, o.comment, text_of(o), o.approved))
+        elif o.cmd == "comment":
+            print(post.comment(config, o.job, job, text_of(o), o.approved))
+        elif o.cmd == "resolve":
+            print(post.resolve(config, o.job, job, o.thread))
+        else:
+            print(post.push(config, o.job, job, o.approved, o.rewrite))
+
+
+try:
+    main()
+except core.Stop as e:
+    sys.exit(f"pr-kit: {e}")
+except (json.JSONDecodeError, FileNotFoundError, KeyError) as e:
+    sys.exit(f"pr-kit: bad input: {type(e).__name__} {e}")

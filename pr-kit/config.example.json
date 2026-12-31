@@ -1,0 +1,15 @@
+{
+  "account": "YOUR_GITHUB_LOGIN",
+  "repos": {
+    "app": {"github": "OWNER/REPO", "path": "/path/to/local/clone"}
+  },
+  "max_sessions": 3,
+  "quiet_minutes": 10,
+  "stale_minutes": 60,
+  "wait_days": 7,
+  "restore_minutes": 10,
+  "model": "",
+  "permission_mode": "auto",
+  "open_command": ["rex", "run", "--split", "right", "--"],
+  "notices_command": []
+}

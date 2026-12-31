@@ -1,0 +1,10 @@
+{
+  "test-phone": {
+    "purpose": "install and run test builds",
+    "hours": ["22:00-06:00"],
+    "timezone": "Asia/Seoul",
+    "has": ["usb", "camera"],
+    "cannot": ["cellular"],
+    "restore": "install the release build again and turn on airplane mode"
+  }
+}
