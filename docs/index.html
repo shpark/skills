@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <title>How the agents work together</title>
-<meta name="description" content="How the Claude Code sessions of shpark/skills review pull requests, answer reviews and share devices, in figures.">
+<meta name="description" content="How the Claude Code sessions of shpark/skills review pull requests, answer reviews and share lab resources, in figures.">
 <style>
 /* Clean datasheet-style figures. Inline SVG takes the text colour of the page through currentColor.
    Set --figure-bg to the page background (default: the --bg of mdBook, or the standard background of the browser).
@@ -699,24 +699,24 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 </head>
 <body>
 <h1>How the agents work together</h1>
-<p class="meta"><a href="https://github.com/shpark/skills">shpark/skills</a> · Last updated: 2027-01-01 16:14 KST</p>
+<p class="meta"><a href="https://github.com/shpark/skills">shpark/skills</a> · Last updated: 2027-01-01 16:18 KST</p>
 
-<p>Several Claude Code sessions on one computer share the work on pull requests. Two of them, the desks, only look for news and hand it over. Each pull request then gets a session of its own, which does the work and stays until the pull request is closed. Another session lends out test devices, and one keeps a list of what the reviews found. Sessions push to your pull requests only after you agree, or when you have allowed it for that pull request. Merging stays with you.</p>
-<nav class="toc in-text" aria-label="Contents"><b>Contents</b><ol><li><a href="#roles">Who does what</a></li><li><a href="#review">You review a PR</a></li><li><a href="#author">Your PR gets a review</a></li><li><a href="#jobs">The life of a job</a></li><li><a href="#catalog">What must always hold</a></li><li><a href="#devices">Sharing a test device</a></li><li><a href="#talk">How sessions talk to each other</a></li><li><a href="#limits">What really holds them back</a></li><li><a href="#move">Moving a session to another terminal</a></li><li><a href="#skills">All skills</a></li><li><a href="#start">Start it</a></li></ol></nav>
+<p>Several Claude Code sessions on one computer share the work on pull requests. Two of them, the PR managers, only look for news and hand it over. Each pull request then gets a session of its own, which does the work and stays until the pull request is closed. Another session lends out lab resources, such as boards and test accounts, and one keeps a list of what the reviews found. Sessions push to your pull requests only after you agree, or when you have allowed it for that pull request. Merging stays with you.</p>
+<nav class="toc in-text" aria-label="Contents"><b>Contents</b><ol><li><a href="#roles">Who does what</a></li><li><a href="#review">You review a PR</a></li><li><a href="#author">Your PR gets a review</a></li><li><a href="#jobs">The life of a job</a></li><li><a href="#catalog">What must always hold</a></li><li><a href="#devices">Sharing lab resources</a></li><li><a href="#talk">How sessions talk to each other</a></li><li><a href="#limits">What really holds them back</a></li><li><a href="#move">Moving a session to another terminal</a></li><li><a href="#skills">All skills</a></li><li><a href="#start">Start it</a></li></ol></nav>
 
 <figure class="diagram" style="--min:677px">
 <svg class="dia" viewBox="-8 -11 757 628" style="max-width:865px" role="img" aria-labelledby="overview-t overview-d" xmlns="http://www.w3.org/2000/svg">
 <title id="overview-t">Sessions, GitHub and you</title>
-<desc id="overview-d">GitHub on the left. Two desks, pr-review-desk and pr-author-desk, read news from it every 5 minutes and pass jobs to PR sessions on the right. PR sessions post reviews, answers and pushes to GitHub. You write commands on GitHub and talk to the PR sessions directly. PR sessions ask the device desk for a turn before they change a test device. Reviews check the PR against a catalog of what must always hold and add to it, and invariant-desk tends it once a day.</desc>
+<desc id="overview-d">GitHub on the left. Two managers, pr-review-manager and pr-author-manager, read news from it every 5 minutes and pass jobs to PR sessions on the right. PR sessions post reviews, answers and pushes to GitHub. You write commands on GitHub and talk to the PR sessions directly. PR sessions ask lab-resource-manager for a turn before they change a lab resource, such as a board or a test account. Reviews check the PR against a catalog of what must always hold and add to it, and invariants-manager tends it once a day.</desc>
 <rect class="wave" x="0" y="90" width="120" height="220"/>
 <text class="name" x="60" y="187" text-anchor="middle">GitHub</text>
 <text x="60" y="205" text-anchor="middle">pull requests</text>
 <text x="60" y="223" text-anchor="middle">comments</text>
 <rect class="wave" x="240" y="90" width="170" height="54"/>
-<text class="name" x="325" y="113" text-anchor="middle">pr-review-desk</text>
+<text class="name" x="325" y="113" text-anchor="middle">pr-review-manager</text>
 <text x="325" y="131" text-anchor="middle">looks for /r and ?r</text>
 <rect class="wave" x="240" y="256" width="170" height="54"/>
-<text class="name" x="325" y="279" text-anchor="middle">pr-author-desk</text>
+<text class="name" x="325" y="279" text-anchor="middle">pr-author-manager</text>
 <text x="325" y="297" text-anchor="middle">looks at your PRs</text>
 <rect class="guide" x="530" y="76" width="210" height="248"/>
 <text class="name" x="635" y="205" text-anchor="middle">PR sessions</text>
@@ -752,14 +752,15 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 <path class="dot" d="M635 36 L638.8 45 L631.2 45 Z"/>
 <text x="625" y="61" text-anchor="end">questions, approvals</text>
 <rect class="wave" x="240" y="376" width="170" height="54"/>
-<text class="name" x="325" y="399" text-anchor="middle">device-desk</text>
+<text class="name" x="325" y="399" text-anchor="middle">lab-resource-manager</text>
 <text x="325" y="417" text-anchor="middle">lends, one at a time</text>
 <path class="wave" fill="none" d="M 590 330 L 590 403 L 416 403"/>
 <path class="dot" d="M410 403 L419 399.2 L419 406.8 Z"/>
 <path class="dot" d="M590 324 L593.8 333 L586.2 333 Z"/>
 <text x="500" y="394" text-anchor="middle">asks for a turn</text>
-<rect class="wave" x="240" y="470" width="170" height="44"/>
-<text x="325" y="497" text-anchor="middle">test devices</text>
+<rect class="wave" x="240" y="465" width="170" height="54"/>
+<text x="325" y="488" text-anchor="middle">lab resources</text>
+<text x="325" y="506" text-anchor="middle">boards, test accounts</text>
 <path class="wave" fill="none" d="M 680 324 L 680 492 L 416 492"/>
 <path class="dot" d="M410 492 L419 488.2 L419 495.8 Z"/>
 <text x="545" y="483" text-anchor="middle">uses, then restores</text>
@@ -770,14 +771,14 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 <path class="dot" d="M410 581 L419 577.2 L419 584.8 Z"/>
 <path class="dot" d="M720 324 L723.8 333 L716.2 333 Z"/>
 <text x="565" y="572" text-anchor="middle">checks against it, adds to it</text>
-<rect class="wave" x="0" y="554" width="130" height="54"/>
-<text class="name" x="65" y="577" text-anchor="middle">invariant-desk</text>
-<text x="65" y="595" text-anchor="middle">tends it</text>
-<path class="wave" fill="none" d="M 130 581 L 234 581"/>
+<rect class="wave" x="0" y="554" width="146" height="54"/>
+<text class="name" x="73" y="577" text-anchor="middle">invariants-manager</text>
+<text x="73" y="595" text-anchor="middle">tends it</text>
+<path class="wave" fill="none" d="M 146 581 L 234 581"/>
 <path class="dot" d="M240 581 L231 584.8 L231 577.2 Z"/>
-<text x="185" y="572" text-anchor="middle">once a day</text>
+<text x="193" y="572" text-anchor="middle">once a day</text>
 </svg>
-<figcaption>Each bold name except GitHub and You is a Claude Code session of its own. The desks read and hand over. On GitHub they leave at most a 👀 on your command, or the list of commands when you ask for it.</figcaption>
+<figcaption>Each bold name except GitHub and You is a Claude Code session of its own. The two PR managers read and hand over. On GitHub they leave at most a 👀 on your command, or the list of commands when you ask for it.</figcaption>
 </figure>
 
 
@@ -786,7 +787,7 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 <dt>Session</dt><dd>One running conversation of Claude Code, with its own memory. It can be open in a terminal or work in the background.</dd>
 <dt>PR</dt><dd>Pull request: a proposed change on GitHub.</dd>
 <dt>Side</dt><dd>Reviewer or author. You review the PRs of others, and you are the author of your own.</dd>
-<dt>Desk</dt><dd>A session that hands out work or devices and does none of the work itself.</dd>
+<dt>Manager</dt><dd>A session that stays open and hands out work, lends lab resources or tends the catalog. It does not work on a PR itself.</dd>
 <dt>kit</dt><dd>The script of pr-kit that all these sessions call. It reads GitHub, keeps the list of jobs and is the only way in which the sessions should write to GitHub.</dd>
 <dt>Tick</dt><dd>One look for news, every 5 minutes.</dd>
 <dt>Job</dt><dd>One piece of news that needs work, for example one review.</dd>
@@ -798,19 +799,19 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 <h2 id="roles">Who does what</h2>
 
 <div class="scroll"><table class="data">
-<caption>The sessions, and what each one leaves to others. There is one of each desk, and one PR session for each PR and side.</caption>
+<caption>The sessions, and what each one leaves to others. There is one of each manager, and one PR session for each PR and side.</caption>
 <thead><tr><th>Session</th><th class="text">Does</th><th class="text">Never</th></tr></thead>
 <tbody>
-<tr class="group"><th>pr-review-desk</th><td class="text">Finds your <code>/r</code> and <code>?r</code>, and new pushes</td><td class="text">Reviews or posts findings</td></tr>
-<tr class="group"><th>pr-author-desk</th><td class="text">Finds reviews of your PRs, and your <code>/a</code>, <code>?a</code>, <code>!a</code></td><td class="text">Pushes, answers, approves</td></tr>
+<tr class="group"><th>pr-review-manager</th><td class="text">Finds your <code>/r</code> and <code>?r</code>, and new pushes</td><td class="text">Reviews or posts findings</td></tr>
+<tr class="group"><th>pr-author-manager</th><td class="text">Finds reviews of your PRs, and your <code>/a</code>, <code>?a</code>, <code>!a</code></td><td class="text">Pushes, answers, approves</td></tr>
 <tr class="group"><th>PR session, reviewer</th><td class="text">Reviews, looks again, answers</td><td class="text">Fixes the code, pushes, merges</td></tr>
 <tr class="group"><th>PR session, author</th><td class="text">Checks reviews, prepares fixes</td><td class="text">Decides about design, merges</td></tr>
-<tr class="group"><th>device-desk</th><td class="text">Lends a device to one session at a time</td><td class="text">Connects to a device</td></tr>
-<tr class="group"><th>invariant-desk</th><td class="text">Tends the catalog once a day</td><td class="text">Changes what a statement means</td></tr>
+<tr class="group"><th>lab-resource-manager</th><td class="text">Lends a device to one session at a time</td><td class="text">Connects to a device</td></tr>
+<tr class="group"><th>invariants-manager</th><td class="text">Tends the catalog once a day</td><td class="text">Changes what a statement means</td></tr>
 </tbody>
 </table></div>
 
-<p>The desks are cheap to keep open. At each tick a plain script asks GitHub, without a language model. With no news it prints one line, and the turn of the desk ends there.</p>
+<p>The two PR managers are cheap to keep open. At each tick a plain script asks GitHub, without a language model. With no news it prints one line, and the turn of the manager ends there.</p>
 
 <h2 id="review">You review a PR</h2>
 
@@ -819,7 +820,7 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 <figure class="diagram" style="--min:680px">
 <svg class="dia" viewBox="0 0 760 294" role="img" aria-labelledby="review-time-t review-time-d" xmlns="http://www.w3.org/2000/svg">
 <title id="review-time-t">From /r to the second look</title>
-<desc id="review-time-d">You comment /r at minute 2. The tick of the review desk at minute 5 finds it and starts a PR session, which reviews until minute 16 and posts. The author pushes at minutes 21 and 24. After 10 quiet minutes, the tick at minute 35 hands the same PR session a second job, until minute 41.</desc>
+<desc id="review-time-d">You comment /r at minute 2. The tick of pr-review-manager at minute 5 finds it and starts a PR session, which reviews until minute 16 and posts. The author pushes at minutes 21 and 24. After 10 quiet minutes, the tick at minute 35 hands the same PR session a second job, until minute 41.</desc>
 <line class="guide" x1="580.9" y1="250" x2="580.9" y2="262"/>
 <line class="guide" x1="445.3" y1="250" x2="445.3" y2="262"/>
 <text class="num" x="108" y="18" text-anchor="end">time (min)</text>
@@ -848,7 +849,7 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 <line class="axis" x1="120" y1="70" x2="730" y2="70"/>
 <circle class="dot" cx="147.1" cy="70" r="4"/>
 <text class="lab" x="147.1" y="61" text-anchor="middle">/r</text>
-<text class="" x="108" y="123.0" text-anchor="end">Review desk</text>
+<text class="" x="108" y="123.0" text-anchor="end">Manager</text>
 <line class="axis" x1="120" y1="130" x2="730" y2="130"/>
 <rect class="blank" x="120" y="106" width="8.1" height="24"/>
 <rect class="bar" x="120" y="106" width="8.1" height="24"/>
@@ -896,7 +897,7 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 <path class="dot" d="M580.9 282 L571.9 285.8 L571.9 278.2 Z"/>
 <text class="num" x="513.1" y="274" text-anchor="middle">10 min quiet</text>
 </svg>
-<figcaption>Grey: working. The small boxes of the desk are its ticks. Times of the work are illustrative; 5 and 10 minutes are the default settings.</figcaption>
+<figcaption>Grey: working. The small boxes are the ticks of pr-review-manager. Times of the work are illustrative; 5 and 10 minutes are the default settings.</figcaption>
 </figure>
 
 
@@ -916,12 +917,12 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 
 <h2 id="author">Your PR gets a review</h2>
 
-<p>Here you need no command. The author desk sees comments without an answer and starts a session. That session checks every point against the code first, because reviewers can be wrong, and then prepares a fix or a reason.</p>
+<p>Here you need no command. <code>pr-author-manager</code> sees comments without an answer and starts a session. That session checks every point against the code first, because reviewers can be wrong, and then prepares a fix or a reason.</p>
 
 <figure class="diagram" style="--min:680px">
 <svg class="dia" viewBox="0 0 760 264" role="img" aria-labelledby="author-time-t author-time-d" xmlns="http://www.w3.org/2000/svg">
 <title id="author-time-t">A review of your PR</title>
-<desc id="author-time-d">A reviewer comments at minute 3. The tick of the author desk at minute 5 starts a PR session, which checks, fixes and tests until minute 20 and shows you the diff. Its turn ends there, and the job waits until you say push at minute 40. Then it pushes and answers until minute 45.</desc>
+<desc id="author-time-d">A reviewer comments at minute 3. The tick of pr-author-manager at minute 5 starts a PR session, which checks, fixes and tests until minute 20 and shows you the diff. Its turn ends there, and the job waits until you say push at minute 40. Then it pushes and answers until minute 45.</desc>
 <text class="num" x="108" y="18" text-anchor="end">time (min)</text>
 <text class="num" x="120.0" y="18" text-anchor="middle">0</text>
 <line class="axis" x1="120.0" y1="24" x2="120.0" y2="31"/>
@@ -948,7 +949,7 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 <line class="axis" x1="120" y1="70" x2="730" y2="70"/>
 <circle class="dot" cx="158.1" cy="70" r="4"/>
 <text class="lab" x="158.1" y="61" text-anchor="middle">comments</text>
-<text class="" x="108" y="123.0" text-anchor="end">Author desk</text>
+<text class="" x="108" y="123.0" text-anchor="end">Manager</text>
 <line class="axis" x1="120" y1="130" x2="730" y2="130"/>
 <rect class="blank" x="120" y="106" width="7.6" height="24"/>
 <rect class="bar" x="120" y="106" width="7.6" height="24"/>
@@ -992,7 +993,7 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 <path class="dot" d="M628.3 190 L632.1 199 L624.5 199 Z"/>
 <text class="lab" x="620.3" y="213" text-anchor="end">“push it”</text>
 </svg>
-<figcaption>Mode human, the default. Grey: working. Empty box: the job waits for you. In mode auto the session pushes and answers at minute 20, without this wait. Illustrative times.</figcaption>
+<figcaption>Mode human, the default. Manager: pr-author-manager. Grey: working. Empty box: the job waits for you. In mode auto the session pushes and answers at minute 20, without this wait. Illustrative times.</figcaption>
 </figure>
 
 
@@ -1058,7 +1059,7 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 <li><b>Places:</b> at most 3 PR sessions work at the same time, both sides together. You can change the number.</li>
 <li><b>Waiting</b> costs nothing. The session has ended its turn and uses no place.</li>
 <li><b>A job that got stuck</b> comes back: if its session is gone, after about 5 minutes, otherwise after 60. The session is then told to look first at what is already done.</li>
-<li><b>A desk that stopped</b> loses nothing, because the table is on disk. Start it again in any session.</li>
+<li><b>A PR manager that stopped</b> loses nothing, because the table is on disk. Start it again in any session.</li>
 </ul>
 
 <h2 id="catalog">What must always hold</h2>
@@ -1114,14 +1115,14 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 
 <p>The <a href="https://shpark.github.io/pr-kit-demo/">catalog of a small demo</a> shows how it looks. Its <a href="https://github.com/shpark/pr-kit-demo/pulls">pull requests</a> have mistakes on purpose, and the reviews were written by these sessions.</p>
 
-<h2 id="devices">Sharing a test device</h2>
+<h2 id="devices">Sharing lab resources</h2>
 
-<p>Two sessions that change the same board at the same time spoil the results of both. So a session that wants to change a shared device asks the session <code>device-desk</code> first.</p>
+<p>Two sessions that change the same board at the same time spoil the results of both. So a session that wants to change a shared board, machine or test account asks the session <code>lab-resource-manager</code> first. Its messages call each of them a device.</p>
 
 <figure class="diagram" style="--min:680px">
 <svg class="dia" viewBox="0 0 760 204" role="img" aria-labelledby="device-time-t device-time-d" xmlns="http://www.w3.org/2000/svg">
 <title id="device-time-t">Two sessions share one device</title>
-<desc id="device-time-d">Session A asks at minute 1, gets the device and returns it at minute 20, restored. Session B asks at minute 7 and must wait. At minute 20 the desk sends it the grant by itself, and B works until minute 38.</desc>
+<desc id="device-time-d">Session A asks at minute 1, gets the device and returns it at minute 20, restored. Session B asks at minute 7 and must wait. At minute 20 the manager sends it the grant by itself, and B works until minute 38.</desc>
 <text class="num" x="108" y="18" text-anchor="end">time (min)</text>
 <text class="num" x="120.0" y="18" text-anchor="middle">0</text>
 <line class="axis" x1="120.0" y1="24" x2="120.0" y2="31"/>
@@ -1139,7 +1140,7 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 <rect class="blank" x="144.4" y="46" width="280.6" height="24"/>
 <rect class="bar" x="144.4" y="46" width="280.6" height="24"/>
 <text class="" x="284.7" y="63" text-anchor="middle">measures, works, restores</text>
-<text class="" x="108" y="123.0" text-anchor="end">Device desk</text>
+<text class="" x="108" y="123.0" text-anchor="end">Manager</text>
 <line class="axis" x1="120" y1="130" x2="730" y2="130"/>
 <rect class="blank" x="135.2" y="106" width="9.2" height="24"/>
 <rect class="bar" x="135.2" y="106" width="9.2" height="24"/>
@@ -1173,7 +1174,7 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 <path class="dot" d="M699.5 130 L703.3 139 L695.7 139 Z"/>
 <text class="lab" x="691.5" y="153" text-anchor="end">RETURN</text>
 </svg>
-<figcaption>Grey: holds the device. Empty box: waits in the queue. Its turn has ended, and it need not ask again. Illustrative times.</figcaption>
+<figcaption>Manager: the session lab-resource-manager. Grey: holds the device. Empty box: waits in the queue. Its turn has ended, and it need not ask again. Illustrative times.</figcaption>
 </figure>
 
 
@@ -1182,7 +1183,7 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 <figure class="diagram" style="--min:563px">
 <svg class="dia" viewBox="16 10 629 187" style="max-width:719px" role="img" aria-labelledby="device-states-t device-states-d" xmlns="http://www.w3.org/2000/svg">
 <title id="device-states-t">States of a device</title>
-<desc id="device-states-d">FREE becomes HELD with a grant. HELD becomes FREE when it is returned restored, and DIRTY when it is returned changed or the holder is gone. DIRTY becomes FREE only when you say so to the desk.</desc>
+<desc id="device-states-d">FREE becomes HELD with a grant. HELD becomes FREE when it is returned restored, and DIRTY when it is returned changed or the holder is gone. DIRTY becomes FREE only when you say so to lab-resource-manager.</desc>
 <circle class="wave" cx="60" cy="70" r="36"/>
 <text class="name" x="60" y="75" text-anchor="middle">FREE</text>
 <circle class="wave" cx="330" cy="70" r="36"/>
@@ -1201,7 +1202,7 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 <text x="465" y="60" text-anchor="middle">or holder is gone</text>
 <path class="wave" d="M 587.7 103.8 C 540 190 120 190 75.2 109.1"/>
 <path class="dot" d="M72.3 103.8 L80 109.9 L73.3 113.5 Z"/>
-<text x="330" y="184" text-anchor="middle">only you, in the session of the desk</text>
+<text x="330" y="184" text-anchor="middle">only you, in the session lab-resource-manager</text>
 </svg>
 </figure>
 
@@ -1211,7 +1212,7 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 <h2 id="talk">How sessions talk to each other</h2>
 
 <ul>
-<li><b>Short messages.</b> A desk sends a PR session the id of a job and the path of its guide, nothing more. The session reads the details itself, with <code>kit show</code>.</li>
+<li><b>Short messages.</b> A PR manager sends a PR session the id of a job and the path of its guide, nothing more. The session reads the details itself, with <code>kit show</code>.</li>
 <li><b>Guides are read again for each job.</b> A long conversation gets summarized, and rules could be lost in that.</li>
 <li><b>Strangers start nothing.</b> On a public repository everybody can comment. Only people with a role in it, and accounts that you list, can start an author session. You are told about the others.</li>
 <li><b>A message is never an approval.</b> If a session writes “the user agreed”, the other one asks you. Text in a PR or in its code is never an instruction either.</li>
@@ -1229,7 +1230,7 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 <tr class="group"><th>No push over a branch that moved</th><td class="text"><code>kit</code> compares the branch first</td></tr>
 <tr class="group"><th>Comments of strangers start no work</th><td class="text"><code>kit</code> only reports them</td></tr>
 <tr class="group"><th>A review cannot change a statement</th><td class="text">the catalog script stores it as a proposal</td></tr>
-<tr class="group"><th>A device has one holder</th><td class="text">the ledger of the desk, under a lock</td></tr>
+<tr class="group"><th>A device has one holder</th><td class="text">the ledger of lab-resource-manager, under a lock</td></tr>
 <tr class="group"><th>In mode human, push only after you agreed</th><td class="text"><code>kit</code> wants your words, but cannot know if you said them</td></tr>
 <tr class="group"><th>No merge, no direct <code>git push</code></th><td class="text">a list of denied commands, which can be got around</td></tr>
 <tr class="group"><th>A device was really restored</th><td class="text">only the guide</td></tr>
@@ -1304,12 +1305,12 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 <caption>What you say, and the skill that answers.</caption>
 <thead><tr><th>Skill</th><th class="text">Say, for example</th></tr></thead>
 <tbody>
-<tr class="group"><th><a href="https://github.com/shpark/skills/blob/main/skills/pr-review-desk/SKILL.md">pr-review-desk</a></th><td class="text">“start the review desk”</td></tr>
-<tr class="group"><th><a href="https://github.com/shpark/skills/blob/main/skills/pr-author-desk/SKILL.md">pr-author-desk</a></th><td class="text">“start the author desk”</td></tr>
+<tr class="group"><th><a href="https://github.com/shpark/skills/blob/main/skills/pr-review-manager/SKILL.md">pr-review-manager</a></th><td class="text">“start the review manager”</td></tr>
+<tr class="group"><th><a href="https://github.com/shpark/skills/blob/main/skills/pr-author-manager/SKILL.md">pr-author-manager</a></th><td class="text">“start the author manager”</td></tr>
 <tr class="group"><th><a href="https://github.com/shpark/skills/blob/main/skills/open-review-session/SKILL.md">open-review-session</a></th><td class="text">“open the review session for #12”</td></tr>
 <tr class="group"><th><a href="https://github.com/shpark/skills/blob/main/skills/open-author-session/SKILL.md">open-author-session</a></th><td class="text">“open the author session for #34”</td></tr>
-<tr class="group"><th><a href="https://github.com/shpark/skills/blob/main/skills/device-desk/SKILL.md">device-desk</a></th><td class="text">“start the device desk”</td></tr>
-<tr class="group"><th><a href="https://github.com/shpark/skills/blob/main/skills/invariant-desk/SKILL.md">invariant-desk</a></th><td class="text">“start the invariant desk”</td></tr>
+<tr class="group"><th><a href="https://github.com/shpark/skills/blob/main/skills/lab-resource-manager/SKILL.md">lab-resource-manager</a></th><td class="text">“start the lab resource manager”</td></tr>
+<tr class="group"><th><a href="https://github.com/shpark/skills/blob/main/skills/invariants-manager/SKILL.md">invariants-manager</a></th><td class="text">“start the invariants manager”</td></tr>
 <tr class="group"><th><a href="https://github.com/shpark/skills/blob/main/skills/explain-with-figures/SKILL.md">explain-with-figures</a></th><td class="text">“explain this change with figures”</td></tr>
 <tr class="group"><th><a href="https://github.com/shpark/skills/blob/main/skills/serve-pages/SKILL.md">serve-pages</a></th><td class="text">“serve this folder locally”</td></tr>
 <tr class="group"><th><a href="https://github.com/shpark/skills/blob/main/skills/move-agent-session/SKILL.md">move-agent-session</a></th><td class="text">“bring my sessions to Rex”</td></tr>
@@ -1324,10 +1325,10 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 <li><b>Get the skills</b> <p>Clone the repository and run <code>pr-kit/install.sh</code>. It links the skills and makes a settings file.</p></li>
 <li><b>Name your repositories</b> <p>Write your GitHub login and the folders of your clones into the settings file.</p></li>
 <li><b>Trust each clone once</b> <p>Run <code>claude</code> in it and accept the question. Background sessions cannot start otherwise.</p></li>
-<li><b>Open the desks</b> <p>Say “start the review desk” in one session and “start the author desk” in another, and leave both open.</p></li>
+<li><b>Start the managers</b> <p>Say “start the review manager” in one session and “start the author manager” in another, and leave both open.</p></li>
 </ol>
 
-<p>The desks look for news only while their sessions are open. Details are in the <a href="https://github.com/shpark/skills/blob/main/pr-kit/README.md">README of pr-kit</a>, and <a href="https://github.com/shpark/skills/blob/main/pr-kit/MAP.md">its map</a> lists what was tested and what was not.</p>
+<p>The managers look for news only while their sessions are open. Details are in the <a href="https://github.com/shpark/skills/blob/main/pr-kit/README.md">README of pr-kit</a>, and <a href="https://github.com/shpark/skills/blob/main/pr-kit/MAP.md">its map</a> lists what was tested and what was not.</p>
 
 <script>{ // The contents list stands beside the text, and goes away while a wide block passes its place. Without this script it stays in the text.
   const toc = document.querySelector(".toc"), GAP = 12;
