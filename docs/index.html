@@ -699,7 +699,7 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 </head>
 <body>
 <h1>How the agents work together</h1>
-<p class="meta"><a href="https://github.com/shpark/skills">shpark/skills</a> · Last updated: 2027-01-01 15:54 KST</p>
+<p class="meta"><a href="https://github.com/shpark/skills">shpark/skills</a> · Last updated: 2027-01-01 16:12 KST</p>
 
 <p>Several Claude Code sessions on one computer share the work on pull requests. Two of them, the desks, only look for news and hand it over. Each pull request then gets a session of its own, which does the work and stays until the pull request is closed. Another session lends out test devices. Sessions push to your pull requests only after you agree, or when you have allowed it for that pull request. Merging stays with you.</p>
 <nav class="toc in-text" aria-label="Contents"><b>Contents</b><ol><li><a href="#roles">Who does what</a></li><li><a href="#review">You review a PR</a></li><li><a href="#author">Your PR gets a review</a></li><li><a href="#jobs">The life of a job</a></li><li><a href="#devices">Sharing a test device</a></li><li><a href="#talk">How sessions talk to each other</a></li><li><a href="#limits">What really holds them back</a></li><li><a href="#move">Moving a session to another terminal</a></li><li><a href="#skills">All skills</a></li><li><a href="#start">Start it</a></li><li><a href="#next">Planned</a></li></ol></nav>
@@ -888,7 +888,7 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 <p>The second look goes to the same session, so it still knows what it found. It looks only at what changed, closes its own threads when a problem is gone, and posts a new review only if there is something new. It waits until the author has been quiet for 10 minutes, so that three pushes in a row cause one look and not three.</p>
 
 <div class="scroll"><table class="data">
-<caption>Words after <code>/r</code> that change the review. They can be combined. <a href="https://github.com/shpark/skills/blob/agent-kit/pr-kit/docs/review-help.md">All commands</a></caption>
+<caption>Words after <code>/r</code> that change the review. They can be combined. <a href="https://github.com/shpark/skills/blob/main/pr-kit/docs/review-help.md">All commands</a></caption>
 <thead><tr><th>Comment</th><th class="text">Effect</th></tr></thead>
 <tbody>
 <tr class="group"><th><code>/r draft</code></th><td class="text">Only you see the review until you submit it</td></tr>
@@ -1169,7 +1169,7 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 
 <h2 id="move">Moving a session to another terminal</h2>
 
-<p>The skill <a href="https://github.com/shpark/skills/blob/agent-kit/skills/move-agent-session/SKILL.md">move-agent-session</a> is separate from the PR work. It moves Claude Code, Codex and Antigravity sessions between the terminal programs tmux and Rex. A running program cannot change its terminal, but its conversation is on disk. So the script ends the old process and continues the conversation in the new place.</p>
+<p>The skill <a href="https://github.com/shpark/skills/blob/main/skills/move-agent-session/SKILL.md">move-agent-session</a> is separate from the PR work. It moves Claude Code, Codex and Antigravity sessions between the terminal programs tmux and Rex. A running program cannot change its terminal, but its conversation is on disk. So the script ends the old process and continues the conversation in the new place.</p>
 
 <figure class="diagram" style="--min:680px">
 <svg class="dia" viewBox="0 0 760 234" role="img" aria-labelledby="move-time-t move-time-d" xmlns="http://www.w3.org/2000/svg">
@@ -1233,14 +1233,14 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 <caption>What you say, and the skill that answers.</caption>
 <thead><tr><th>Skill</th><th class="text">Say, for example</th></tr></thead>
 <tbody>
-<tr class="group"><th><a href="https://github.com/shpark/skills/blob/agent-kit/skills/pr-review-desk/SKILL.md">pr-review-desk</a></th><td class="text">“start the review desk”</td></tr>
-<tr class="group"><th><a href="https://github.com/shpark/skills/blob/agent-kit/skills/pr-author-desk/SKILL.md">pr-author-desk</a></th><td class="text">“start the author desk”</td></tr>
-<tr class="group"><th><a href="https://github.com/shpark/skills/blob/agent-kit/skills/open-review-session/SKILL.md">open-review-session</a></th><td class="text">“open the review session for #12”</td></tr>
-<tr class="group"><th><a href="https://github.com/shpark/skills/blob/agent-kit/skills/open-author-session/SKILL.md">open-author-session</a></th><td class="text">“open the author session for #34”</td></tr>
-<tr class="group"><th><a href="https://github.com/shpark/skills/blob/agent-kit/skills/device-desk/SKILL.md">device-desk</a></th><td class="text">“start the device desk”</td></tr>
-<tr class="group"><th><a href="https://github.com/shpark/skills/blob/agent-kit/skills/explain-with-figures/SKILL.md">explain-with-figures</a></th><td class="text">“explain this change with figures”</td></tr>
-<tr class="group"><th><a href="https://github.com/shpark/skills/blob/agent-kit/skills/serve-pages/SKILL.md">serve-pages</a></th><td class="text">“serve this folder locally”</td></tr>
-<tr class="group"><th><a href="https://github.com/shpark/skills/blob/agent-kit/skills/move-agent-session/SKILL.md">move-agent-session</a></th><td class="text">“bring my sessions to Rex”</td></tr>
+<tr class="group"><th><a href="https://github.com/shpark/skills/blob/main/skills/pr-review-desk/SKILL.md">pr-review-desk</a></th><td class="text">“start the review desk”</td></tr>
+<tr class="group"><th><a href="https://github.com/shpark/skills/blob/main/skills/pr-author-desk/SKILL.md">pr-author-desk</a></th><td class="text">“start the author desk”</td></tr>
+<tr class="group"><th><a href="https://github.com/shpark/skills/blob/main/skills/open-review-session/SKILL.md">open-review-session</a></th><td class="text">“open the review session for #12”</td></tr>
+<tr class="group"><th><a href="https://github.com/shpark/skills/blob/main/skills/open-author-session/SKILL.md">open-author-session</a></th><td class="text">“open the author session for #34”</td></tr>
+<tr class="group"><th><a href="https://github.com/shpark/skills/blob/main/skills/device-desk/SKILL.md">device-desk</a></th><td class="text">“start the device desk”</td></tr>
+<tr class="group"><th><a href="https://github.com/shpark/skills/blob/main/skills/explain-with-figures/SKILL.md">explain-with-figures</a></th><td class="text">“explain this change with figures”</td></tr>
+<tr class="group"><th><a href="https://github.com/shpark/skills/blob/main/skills/serve-pages/SKILL.md">serve-pages</a></th><td class="text">“serve this folder locally”</td></tr>
+<tr class="group"><th><a href="https://github.com/shpark/skills/blob/main/skills/move-agent-session/SKILL.md">move-agent-session</a></th><td class="text">“bring my sessions to Rex”</td></tr>
 </tbody>
 </table></div>
 
@@ -1255,7 +1255,7 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 <li><b>Open the desks</b> <p>Say “start the review desk” in one session and “start the author desk” in another, and leave both open.</p></li>
 </ol>
 
-<p>The desks look for news only while their sessions are open. Details are in the <a href="https://github.com/shpark/skills/blob/agent-kit/pr-kit/README.md">README of pr-kit</a>, and <a href="https://github.com/shpark/skills/blob/agent-kit/pr-kit/MAP.md">its map</a> lists what was tested and what was not.</p>
+<p>The desks look for news only while their sessions are open. Details are in the <a href="https://github.com/shpark/skills/blob/main/pr-kit/README.md">README of pr-kit</a>, and <a href="https://github.com/shpark/skills/blob/main/pr-kit/MAP.md">its map</a> lists what was tested and what was not.</p>
 
 <h2 id="next">Planned</h2>
 

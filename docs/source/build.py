@@ -16,7 +16,7 @@ import cleanfig                         # noqa: E402
 import figures                          # noqa: E402,F401  registers the figures
 from finish import finish               # noqa: E402
 
-BRANCH = "agent-kit"                    # the links of the page lead to this branch
+BRANCH = "main"                         # the links of the page lead to this branch
 REPO = f"https://github.com/shpark/skills/blob/{BRANCH}"
 CSS = ("clean-figures.css", "components.css", "catppuccin-fonts.css", "catppuccin.css")
 
