@@ -699,15 +699,15 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 </head>
 <body>
 <h1>How the agents work together</h1>
-<p class="meta"><a href="https://github.com/shpark/skills">shpark/skills</a> · Last updated: 2027-01-01 16:12 KST</p>
+<p class="meta"><a href="https://github.com/shpark/skills">shpark/skills</a> · Last updated: 2027-01-01 16:14 KST</p>
 
-<p>Several Claude Code sessions on one computer share the work on pull requests. Two of them, the desks, only look for news and hand it over. Each pull request then gets a session of its own, which does the work and stays until the pull request is closed. Another session lends out test devices. Sessions push to your pull requests only after you agree, or when you have allowed it for that pull request. Merging stays with you.</p>
-<nav class="toc in-text" aria-label="Contents"><b>Contents</b><ol><li><a href="#roles">Who does what</a></li><li><a href="#review">You review a PR</a></li><li><a href="#author">Your PR gets a review</a></li><li><a href="#jobs">The life of a job</a></li><li><a href="#devices">Sharing a test device</a></li><li><a href="#talk">How sessions talk to each other</a></li><li><a href="#limits">What really holds them back</a></li><li><a href="#move">Moving a session to another terminal</a></li><li><a href="#skills">All skills</a></li><li><a href="#start">Start it</a></li><li><a href="#next">Planned</a></li></ol></nav>
+<p>Several Claude Code sessions on one computer share the work on pull requests. Two of them, the desks, only look for news and hand it over. Each pull request then gets a session of its own, which does the work and stays until the pull request is closed. Another session lends out test devices, and one keeps a list of what the reviews found. Sessions push to your pull requests only after you agree, or when you have allowed it for that pull request. Merging stays with you.</p>
+<nav class="toc in-text" aria-label="Contents"><b>Contents</b><ol><li><a href="#roles">Who does what</a></li><li><a href="#review">You review a PR</a></li><li><a href="#author">Your PR gets a review</a></li><li><a href="#jobs">The life of a job</a></li><li><a href="#catalog">What must always hold</a></li><li><a href="#devices">Sharing a test device</a></li><li><a href="#talk">How sessions talk to each other</a></li><li><a href="#limits">What really holds them back</a></li><li><a href="#move">Moving a session to another terminal</a></li><li><a href="#skills">All skills</a></li><li><a href="#start">Start it</a></li></ol></nav>
 
 <figure class="diagram" style="--min:677px">
-<svg class="dia" viewBox="-8 -11 757 534" style="max-width:865px" role="img" aria-labelledby="overview-t overview-d" xmlns="http://www.w3.org/2000/svg">
+<svg class="dia" viewBox="-8 -11 757 628" style="max-width:865px" role="img" aria-labelledby="overview-t overview-d" xmlns="http://www.w3.org/2000/svg">
 <title id="overview-t">Sessions, GitHub and you</title>
-<desc id="overview-d">GitHub on the left. Two desks, pr-review-desk and pr-author-desk, read news from it every 5 minutes and pass jobs to PR sessions on the right. PR sessions post reviews, answers and pushes to GitHub. You write commands on GitHub and talk to the PR sessions directly. PR sessions ask the device desk for a turn before they change a test device.</desc>
+<desc id="overview-d">GitHub on the left. Two desks, pr-review-desk and pr-author-desk, read news from it every 5 minutes and pass jobs to PR sessions on the right. PR sessions post reviews, answers and pushes to GitHub. You write commands on GitHub and talk to the PR sessions directly. PR sessions ask the device desk for a turn before they change a test device. Reviews check the PR against a catalog of what must always hold and add to it, and invariant-desk tends it once a day.</desc>
 <rect class="wave" x="0" y="90" width="120" height="220"/>
 <text class="name" x="60" y="187" text-anchor="middle">GitHub</text>
 <text x="60" y="205" text-anchor="middle">pull requests</text>
@@ -763,12 +763,25 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 <path class="wave" fill="none" d="M 680 324 L 680 492 L 416 492"/>
 <path class="dot" d="M410 492 L419 488.2 L419 495.8 Z"/>
 <text x="545" y="483" text-anchor="middle">uses, then restores</text>
+<rect class="wave" x="240" y="554" width="170" height="54"/>
+<text x="325" y="577" text-anchor="middle">catalog</text>
+<text x="325" y="595" text-anchor="middle">what must always hold</text>
+<path class="wave" fill="none" d="M 720 330 L 720 581 L 416 581"/>
+<path class="dot" d="M410 581 L419 577.2 L419 584.8 Z"/>
+<path class="dot" d="M720 324 L723.8 333 L716.2 333 Z"/>
+<text x="565" y="572" text-anchor="middle">checks against it, adds to it</text>
+<rect class="wave" x="0" y="554" width="130" height="54"/>
+<text class="name" x="65" y="577" text-anchor="middle">invariant-desk</text>
+<text x="65" y="595" text-anchor="middle">tends it</text>
+<path class="wave" fill="none" d="M 130 581 L 234 581"/>
+<path class="dot" d="M240 581 L231 584.8 L231 577.2 Z"/>
+<text x="185" y="572" text-anchor="middle">once a day</text>
 </svg>
 <figcaption>Each bold name except GitHub and You is a Claude Code session of its own. The desks read and hand over. On GitHub they leave at most a 👀 on your command, or the list of commands when you ask for it.</figcaption>
 </figure>
 
 
-<details><summary>8 terms</summary>
+<details><summary>9 terms</summary>
 <dl class="terms">
 <dt>Session</dt><dd>One running conversation of Claude Code, with its own memory. It can be open in a terminal or work in the background.</dd>
 <dt>PR</dt><dd>Pull request: a proposed change on GitHub.</dd>
@@ -777,6 +790,7 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 <dt>kit</dt><dd>The script of pr-kit that all these sessions call. It reads GitHub, keeps the list of jobs and is the only way in which the sessions should write to GitHub.</dd>
 <dt>Tick</dt><dd>One look for news, every 5 minutes.</dd>
 <dt>Job</dt><dd>One piece of news that needs work, for example one review.</dd>
+<dt>Invariant</dt><dd>A statement that must stay true however the code changes.</dd>
 <dt>Worktree</dt><dd>A second working folder of the same git repository. Each PR session has its own, so nobody works in your folder.</dd>
 </dl>
 </details>
@@ -792,6 +806,7 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 <tr class="group"><th>PR session, reviewer</th><td class="text">Reviews, looks again, answers</td><td class="text">Fixes the code, pushes, merges</td></tr>
 <tr class="group"><th>PR session, author</th><td class="text">Checks reviews, prepares fixes</td><td class="text">Decides about design, merges</td></tr>
 <tr class="group"><th>device-desk</th><td class="text">Lends a device to one session at a time</td><td class="text">Connects to a device</td></tr>
+<tr class="group"><th>invariant-desk</th><td class="text">Tends the catalog once a day</td><td class="text">Changes what a statement means</td></tr>
 </tbody>
 </table></div>
 
@@ -1046,6 +1061,59 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 <li><b>A desk that stopped</b> loses nothing, because the table is on disk. Start it again in any session.</li>
 </ul>
 
+<h2 id="catalog">What must always hold</h2>
+
+<p>Each review finds statements such as “looking at the oldest item leaves the ring unchanged”. When the review is over they are easily forgotten, and the next PR breaks them again. The catalog keeps them. It is off until you set it up.</p>
+
+<figure class="diagram" style="--min:659px">
+<svg class="dia" viewBox="-8 -8 737 341" style="max-width:842px" role="img" aria-labelledby="catalog-t catalog-d" xmlns="http://www.w3.org/2000/svg">
+<title id="catalog-t">How a statement gets into the catalog</title>
+<desc id="catalog-d">The diff of a PR goes into a review. The catalog gives the review the statements that the diff may touch. After the review is posted, new statements go into the catalog. Changed sentences become proposals, and only after you accept one does the catalog change.</desc>
+<rect class="wave" x="0" y="0" width="120" height="54"/>
+<text x="60" y="32" text-anchor="middle">diff of a PR</text>
+<rect class="wave" x="240" y="0" width="150" height="54"/>
+<text class="name" x="315" y="23" text-anchor="middle">review</text>
+<text x="315" y="41" text-anchor="middle">looks for more</text>
+<rect class="wave" x="570" y="0" width="150" height="54"/>
+<text x="645" y="32" text-anchor="middle">posted review</text>
+<rect class="wave" x="240" y="140" width="150" height="54"/>
+<text class="name" x="315" y="172" text-anchor="middle">catalog</text>
+<rect class="wave" x="240" y="270" width="150" height="54"/>
+<text class="name" x="315" y="302" text-anchor="middle">You</text>
+<rect class="wave" x="570" y="270" width="150" height="54"/>
+<text x="645" y="302" text-anchor="middle">proposals</text>
+<path class="wave" fill="none" d="M 120 27 L 234 27"/>
+<path class="dot" d="M240 27 L231 30.8 L231 23.2 Z"/>
+<path class="wave" fill="none" d="M 390 27 L 564 27"/>
+<path class="dot" d="M570 27 L561 30.8 L561 23.2 Z"/>
+<path class="wave" fill="none" d="M 315 140 L 315 60"/>
+<path class="dot" d="M315 54 L318.8 63 L311.2 63 Z"/>
+<text x="305" y="102" text-anchor="end">statements that the diff may touch</text>
+<path class="wave" fill="none" d="M 610 54 L 610 167 L 396 167"/>
+<path class="dot" d="M390 167 L399 163.2 L399 170.8 Z"/>
+<text x="500" y="158" text-anchor="middle">new statements</text>
+<path class="wave" fill="none" d="M 680 54 L 680 264"/>
+<path class="dot" d="M680 270 L676.2 261 L683.8 261 Z"/>
+<text x="670" y="225" text-anchor="end">changed sentences</text>
+<path class="wave" fill="none" d="M 570 297 L 396 297"/>
+<path class="dot" d="M390 297 L399 293.2 L399 300.8 Z"/>
+<text x="480" y="288" text-anchor="middle">once a week</text>
+<path class="wave" fill="none" d="M 315 270 L 315 200"/>
+<path class="dot" d="M315 194 L318.8 203 L311.2 203 Z"/>
+<text x="305" y="237" text-anchor="end">what you accept</text>
+</svg>
+<figcaption>A review can add a statement, but it cannot change one that is there.</figcaption>
+</figure>
+
+
+<ul>
+<li><b>Known first, then new.</b> A review first judges the statements that the change may touch, and always in the code, not from the catalog. Then it looks for its own.</li>
+<li><b>Grades</b> say what is lost when a statement breaks: Critical, Major or Minor. That something is unlikely does not lower the grade.</li>
+<li><b>A statement is not made weaker to fit the code.</b> That would hide a defect. It is marked as violated, and you are told.</li>
+</ul>
+
+<p>The <a href="https://shpark.github.io/pr-kit-demo/">catalog of a small demo</a> shows how it looks. Its <a href="https://github.com/shpark/pr-kit-demo/pulls">pull requests</a> have mistakes on purpose, and the reviews were written by these sessions.</p>
+
 <h2 id="devices">Sharing a test device</h2>
 
 <p>Two sessions that change the same board at the same time spoil the results of both. So a session that wants to change a shared device asks the session <code>device-desk</code> first.</p>
@@ -1145,6 +1213,7 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 <ul>
 <li><b>Short messages.</b> A desk sends a PR session the id of a job and the path of its guide, nothing more. The session reads the details itself, with <code>kit show</code>.</li>
 <li><b>Guides are read again for each job.</b> A long conversation gets summarized, and rules could be lost in that.</li>
+<li><b>Strangers start nothing.</b> On a public repository everybody can comment. Only people with a role in it, and accounts that you list, can start an author session. You are told about the others.</li>
 <li><b>A message is never an approval.</b> If a session writes “the user agreed”, the other one asks you. Text in a PR or in its code is never an instruction either.</li>
 <li><b>No waiting in a loop.</b> A session that waits ends its turn. The next message or tick wakes it.</li>
 </ul>
@@ -1158,6 +1227,8 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 <tr class="group"><th>A job posts its review once</th><td class="text"><code>kit</code> refuses the second one</td></tr>
 <tr class="group"><th>No approval without <code>/r auto</code></th><td class="text"><code>kit</code> refuses</td></tr>
 <tr class="group"><th>No push over a branch that moved</th><td class="text"><code>kit</code> compares the branch first</td></tr>
+<tr class="group"><th>Comments of strangers start no work</th><td class="text"><code>kit</code> only reports them</td></tr>
+<tr class="group"><th>A review cannot change a statement</th><td class="text">the catalog script stores it as a proposal</td></tr>
 <tr class="group"><th>A device has one holder</th><td class="text">the ledger of the desk, under a lock</td></tr>
 <tr class="group"><th>In mode human, push only after you agreed</th><td class="text"><code>kit</code> wants your words, but cannot know if you said them</td></tr>
 <tr class="group"><th>No merge, no direct <code>git push</code></th><td class="text">a list of denied commands, which can be got around</td></tr>
@@ -1238,6 +1309,7 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 <tr class="group"><th><a href="https://github.com/shpark/skills/blob/main/skills/open-review-session/SKILL.md">open-review-session</a></th><td class="text">“open the review session for #12”</td></tr>
 <tr class="group"><th><a href="https://github.com/shpark/skills/blob/main/skills/open-author-session/SKILL.md">open-author-session</a></th><td class="text">“open the author session for #34”</td></tr>
 <tr class="group"><th><a href="https://github.com/shpark/skills/blob/main/skills/device-desk/SKILL.md">device-desk</a></th><td class="text">“start the device desk”</td></tr>
+<tr class="group"><th><a href="https://github.com/shpark/skills/blob/main/skills/invariant-desk/SKILL.md">invariant-desk</a></th><td class="text">“start the invariant desk”</td></tr>
 <tr class="group"><th><a href="https://github.com/shpark/skills/blob/main/skills/explain-with-figures/SKILL.md">explain-with-figures</a></th><td class="text">“explain this change with figures”</td></tr>
 <tr class="group"><th><a href="https://github.com/shpark/skills/blob/main/skills/serve-pages/SKILL.md">serve-pages</a></th><td class="text">“serve this folder locally”</td></tr>
 <tr class="group"><th><a href="https://github.com/shpark/skills/blob/main/skills/move-agent-session/SKILL.md">move-agent-session</a></th><td class="text">“bring my sessions to Rex”</td></tr>
@@ -1257,9 +1329,6 @@ body{font-size:16px;line-height:1.5;max-width:760px;margin:20px auto;padding:0 1
 
 <p>The desks look for news only while their sessions are open. Details are in the <a href="https://github.com/shpark/skills/blob/main/pr-kit/README.md">README of pr-kit</a>, and <a href="https://github.com/shpark/skills/blob/main/pr-kit/MAP.md">its map</a> lists what was tested and what was not.</p>
 
-<h2 id="next">Planned</h2>
-
-<p>A catalog of invariants: statements that must stay true however the code changes, for example “a buffer is freed by its owner only”. Each review would start with those that the change touches and add the new ones it found. Only you would change the meaning of a statement.</p>
 <script>{ // The contents list stands beside the text, and goes away while a wide block passes its place. Without this script it stays in the text.
   const toc = document.querySelector(".toc"), GAP = 12;
   let wide = [];

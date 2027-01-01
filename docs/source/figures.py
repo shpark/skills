@@ -5,7 +5,7 @@ from cleanfig import figure, waveform
 @figure("overview", "Sessions, GitHub and you",
         "GitHub on the left. Two desks, pr-review-desk and pr-author-desk, read news from it every 5 minutes and pass jobs to PR sessions on the right. "
         "PR sessions post reviews, answers and pushes to GitHub. You write commands on GitHub and talk to the PR sessions directly. "
-        "PR sessions ask the device desk for a turn before they change a test device.",
+        "PR sessions ask the device desk for a turn before they change a test device. Reviews check the PR against a catalog of what must always hold and add to it, and invariant-desk tends it once a day.",
         "Each bold name except GitHub and You is a Claude Code session of its own. The desks read and hand over. On GitHub they leave at most a 👀 on your command, or the list of commands when you ask for it.")
 def _(f):
     f.box(0, 90, 120, 220, "GitHub", "pull requests", "comments", name=True)
@@ -37,6 +37,12 @@ def _(f):
     f.box(240, 470, 170, 44, "test devices")
     f.line((680, 324), (680, 492), (410, 492), arrow="end")
     f.text(545, 483, "uses, then restores")
+    f.box(240, 554, 170, 54, "catalog", "what must always hold")
+    f.line((720, 324), (720, 581), (410, 581), arrow="both")
+    f.text(565, 572, "checks against it, adds to it")
+    f.box(0, 554, 130, 54, "invariant-desk", "tends it", name=True)
+    f.line((130, 581), (240, 581), arrow="end")
+    f.text(185, 572, "once a day")
 
 
 @waveform("review-time", "From /r to the second look",
@@ -148,3 +154,28 @@ def _(w):
     w.guide(4)
     w.guide(6, start="Rex")
     w.span(4, 6, "no process")
+
+
+@figure("catalog", "How a statement gets into the catalog",
+        "The diff of a PR goes into a review. The catalog gives the review the statements that the diff may touch. After the review is posted, new statements go into the catalog. "
+        "Changed sentences become proposals, and only after you accept one does the catalog change.",
+        "A review can add a statement, but it cannot change one that is there.")
+def _(f):
+    f.box(0, 0, 120, 54, "diff of a PR")
+    f.box(240, 0, 150, 54, "review", "looks for more", name=True)
+    f.box(570, 0, 150, 54, "posted review")
+    f.box(240, 140, 150, 54, "catalog", name=True)
+    f.box(240, 270, 150, 54, "You", name=True)
+    f.box(570, 270, 150, 54, "proposals")
+    f.line((120, 27), (240, 27), arrow="end")
+    f.line((390, 27), (570, 27), arrow="end")
+    f.line((315, 140), (315, 54), arrow="end")
+    f.text(305, 102, "statements that the diff may touch", anchor="end")
+    f.line((610, 54), (610, 167), (390, 167), arrow="end")
+    f.text(500, 158, "new statements")
+    f.line((680, 54), (680, 270), arrow="end")
+    f.text(670, 225, "changed sentences", anchor="end")
+    f.line((570, 297), (390, 297), arrow="end")
+    f.text(480, 288, "once a week")
+    f.line((315, 270), (315, 194), arrow="end")
+    f.text(305, 237, "what you accept", anchor="end")
