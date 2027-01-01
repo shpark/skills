@@ -2,6 +2,8 @@
 
 Agent skills I use day to day.
 
+**[How the agents work together](https://shpark.github.io/skills/)** explains them in figures. In the [demo](https://github.com/shpark/pr-kit-demo/pulls), they review real pull requests.
+
 Each folder in `skills/` is one skill: a `SKILL.md` with a name, a description that tells the agent when to use it, and instructions, plus any scripts or references it needs.
 
 ## Skills
