@@ -22,7 +22,7 @@ Needs Linux, Python 3.11, `git`, `gh` (logged in) and Claude Code. Optional: Rex
 2. Fill in `account` and `repos` there.
 3. Run `claude` once in each clone and accept the trust question. Background sessions cannot start otherwise.
 4. `python3 kit check`
-5. In one session say "start the review desk", in another "start the author desk". Leave them open.
+5. In one session say "start the review manager", in another "start the author manager". Leave them open.
 
 The first tick takes comments of the last 24 hours. Older ones are ignored.
 
@@ -41,7 +41,7 @@ The first tick takes comments of the last 24 hours. Older ones are ignored.
 | `open_command` | Opens a command in a new block. `claude attach ID` is added |
 | `notices_command` | For example `["python3", "/path/to/arrakeen/notices.py"]`. Empty: no notices |
 
-Shared devices go into `devices.json` beside it, see [devices.example.json](devices.example.json). `PR_KIT_HOME` moves the whole folder. For a second set of desks, export it before you start `claude` for each desk, and give the repositories other short names: PR sessions are found by name.
+Shared devices go into `devices.json` beside it, see [devices.example.json](devices.example.json). `PR_KIT_HOME` moves the whole folder. For a second set of managers, export it before you start `claude` for each of them, and give the repositories other short names: PR sessions are found by name.
 
 `python3 kit status` shows jobs and when each dispatcher last looked. [MAP.md](MAP.md) says where everything is and what is not tested.
 

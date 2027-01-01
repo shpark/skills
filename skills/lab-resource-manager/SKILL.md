@@ -1,6 +1,6 @@
 ---
 name: lab-resource-manager
-description: Turns this session into the lab resource manager, which lends shared devices, machines or test accounts to other sessions, one holder at a time, with a queue and a ledger. Use for "장비 배정 세션 켜줘", "start the lab resource manager", "start the device desk", "lend out the shared boards", "장비 빌려주는 세션 다시 띄워줘". Not for borrowing a device for a task (docs/borrowing.md in pr-kit), and not for handing out PRs (pr-review-desk, pr-author-desk).
+description: Turns this session into the lab resource manager, which lends shared devices, machines or test accounts to other sessions, one holder at a time, with a queue and a ledger. Use for "장비 배정 세션 켜줘", "start the lab resource manager", "start the device desk", "lend out the shared boards", "장비 빌려주는 세션 다시 띄워줘". Not for borrowing a device for a task (docs/borrowing.md in pr-kit), and not for handing out PRs (pr-review-manager, pr-author-manager).
 ---
 
 Run `echo LIST | python3 "${CLAUDE_SKILL_DIR}/../../pr-kit/kit" desk message` and show the user the ledger.

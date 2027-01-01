@@ -1,6 +1,6 @@
 ---
 name: open-author-session
-description: Opens the background session that looks after one of the PRs of the user beside the current terminal, so they can approve or change its fixes and answers. Use for "내 PR 34번 세션 열어줘", "그 수정 승인하러 갈래", "open the author session for #34", "show me the drafted replies". For a PR that the user reviews use open-review-session, for starting the dispatcher use pr-author-desk.
+description: Opens the background session that looks after one of the PRs of the user beside the current terminal, so they can approve or change its fixes and answers. Use for "내 PR 34번 세션 열어줘", "그 수정 승인하러 갈래", "open the author session for #34", "show me the drafted replies". For a PR that the user reviews use open-review-session, for starting the dispatcher use pr-author-manager.
 ---
 
 Run `python3 "${CLAUDE_SKILL_DIR}/../../pr-kit/kit" open author REPO#NUMBER`. REPO is the short name in the settings: `kit status` and the error message show it.

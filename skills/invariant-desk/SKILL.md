@@ -1,6 +1,6 @@
 ---
 name: invariant-desk
-description: Turns this session into the keeper of the invariant catalog of pr-kit, which checks once a day what merged PRs and new reviews changed and prepares decisions for the user. Use for "invariant 관리 세션 켜줘", "start the invariant desk", "tidy the invariant catalog", "목록 정리 세션 다시 띄워줘", "which invariants wait for my decision?". Not for reviewing a PR (pr-review-desk, code-review), and not for showing other pages (serve-pages).
+description: Turns this session into the keeper of the invariant catalog of pr-kit, which checks once a day what merged PRs and new reviews changed and prepares decisions for the user. Use for "invariant 관리 세션 켜줘", "start the invariant desk", "tidy the invariant catalog", "목록 정리 세션 다시 띄워줘", "which invariants wait for my decision?". Not for reviewing a PR (pr-review-manager, code-review), and not for showing other pages (serve-pages).
 ---
 
 `INV` is `python3 "${CLAUDE_SKILL_DIR}/../../pr-kit/inv"`. Run `INV draw`.
