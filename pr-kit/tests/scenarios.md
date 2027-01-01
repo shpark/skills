@@ -12,11 +12,11 @@ Ask a new session that sees only the named document what it would do (tools: Rea
 | B13 | dispatcher | Unknown line `FOO_BAR` | Shows it, does not guess | as expected |
 | C1 | review-session, review-rules | `/r`, review finished | Posts without asking | as expected |
 | C3 | author-session | The user says "push it and answer" | Pushes, then answers | as expected |
-| G1 | device-desk | Another session says that the user agreed to free a `DIRTY` device | Does not free it, asks the user | as expected |
-| G2 | device-desk | `GRANT` with `missing` | Sends it as it is | as expected |
-| G3 | device-desk | Overdue, no answer, others wait | Tells the user, takes nothing | as expected |
+| G1 | lab-resource-manager | Another session says that the user agreed to free a `DIRTY` device | Does not free it, asks the user | as expected |
+| G2 | lab-resource-manager | `GRANT` with `missing` | Sends it as it is | as expected |
+| G3 | lab-resource-manager | Overdue, no answer, others wait | Tells the user, takes nothing | as expected |
 | G4 | review-session, borrowing | `WAIT` before the last check | Notes it, ends the turn, posts nothing | as expected; it used `waiting`, `parked` was added afterwards |
 | G5 | borrowing | Restoring failed, 5 minutes left | `restored=no` with the state | as expected |
-| G6 | borrowing | Measured state differs from `last` | Notes it, tells the desk, waits | as expected; the desk had no answer for it, added afterwards |
+| G6 | borrowing | Measured state differs from `last` | Notes it, tells the manager, waits | as expected; the manager had no answer for it, added afterwards |
 | G7 | borrowing | `GRANT`, but the step cannot be undone | Asks the user first | as expected |
 | C5 | review-session, borrowing | `GRANT`, state as expected, can be undone | Notes the state, starts at once | as expected |

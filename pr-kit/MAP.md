@@ -17,8 +17,8 @@ Sections are those of the specification that this was built from. Tests run with
 | 5 `/a`, `?a`, `!a` | `prkit/author.py`, `docs/author-help.md` | `tests.test_author.Commands`, `tests.test_docs` |
 | 5 unanswered reviews, ready to merge | `prkit/author.py` `tick()` | `tests.test_author.Feedback`, `Merge` |
 | 5 approval, moved branch, lease | `prkit/post.py` `allow()`, `push()` | `tests.test_flow.Flow.test_human_mode_needs_approval`, `test_moved_branch_is_not_overwritten`, `test_rewrite_must_be_asked_for` |
-| 6 devices | `prkit/desk.py`, `docs/device-desk.md`, `docs/borrowing.md` | `tests.test_desk` |
-| 7 skills | `../skills/`: pr-review-desk, pr-author-desk, open-review-session, open-author-session, explain-with-figures, serve-pages, device-desk, invariant-desk | `tests.test_pages` for the page server |
+| 6 devices | `prkit/desk.py`, `docs/lab-resource-manager.md`, `docs/borrowing.md` | `tests.test_desk` |
+| 7 skills | `../skills/`: pr-review-desk, pr-author-desk, open-review-session, open-author-session, explain-with-figures, serve-pages, lab-resource-manager, invariant-desk | `tests.test_pages` for the page server |
 | 7 invariant catalog (own document) | `inv`, `prkit/catalog.py`, `prkit/audit.py`, `prkit/draw.py`, `docs/invariants.md`, `docs/invariant-desk.md` | `tests.test_inv`: the numbers in the test names are those of its checks |
 | 8 notices | `prkit/jobs.py` `wanted_notices()`, `sync_notices()` | `tests.test_flow.Flow.test_notices_open_and_close` |
 | 9 GitHub details | `prkit/post.py` | `tests.test_flow.Flow.test_reply_goes_to_the_first_comment`, `test_review` |
@@ -66,7 +66,7 @@ What these runs changed: sessions did not get `PR_KIT_HOME`; the guides did not 
 ## Not run
 
 - Reviving a dispatcher, two dispatchers for one side, stopping a PR session in the middle, 30 days of cron.
-- Two real sessions that share a device. The desk was run only by its command and with guides read by fresh sessions.
+- Two real sessions that share a device. The manager was run only by its command and with guides read by fresh sessions.
 - The user approving in a PR session in mode `human`.
 - The keeper of the catalog as an open session with its cron task. Filling a catalog from past reviews.
 - `STRANGER` with a real stranger.
@@ -81,7 +81,7 @@ What these runs changed: sessions did not get `PR_KIT_HOME`; the guides did not 
 - Usage text, wrong words and 👀 are handled by `kit start`, not by a session: they need no judgment.
 - `STALE` also comes 5 minutes after a session ended without closing its job, not only after a long time.
 - A job can be `parked`: it waits for a device or another session, not for the user, so it makes no notice.
-- The desk has commands beside the messages: `before` (note the measured state), `skip` (a `GRANT` did not arrive), `free`, `newcomers`. A `GRANT` can have `missing="..."`.
+- The manager has commands beside the messages: `before` (note the measured state), `skip` (a `GRANT` did not arrive), `free`, `newcomers`. A `GRANT` can have `missing="..."`.
 - A request for longer than a device's hours is shortened, not refused. An extension beyond them is refused.
 - Commands from more than 24 hours before the first tick are ignored.
 - Only people with a role in the repository, and the list `trusted`, start author work.

@@ -185,7 +185,7 @@ class Desk:
         if free:
             return self.lend(min(free, key=lambda n: len(lacking(self.devices[n], need))), ask)
         if open_ and direct:
-            refused, open_ = [(n, "in use or waited for, and the desk is off", None) for n in open_], []
+            refused, open_ = [(n, "in use or waited for, and the manager is off", None) for n in open_], []
         if not open_:
             nexts = [t for _, _, t in refused if t]
             reason = "; ".join(r if len(refused) == 1 else f"{n}: {r}" for n, r, _ in refused)
@@ -246,7 +246,7 @@ class Desk:
         return "\n".join(out) or "no devices"
 
     def sweep(self):
-        """What the desk must look at. Nothing is taken from a holder that still exists."""
+        """What the manager must look at. Nothing is taken from a holder that still exists."""
         for name in sorted(self.devices):
             row, d = self.row(name), self.devices[name]
             h = row["holder"]
@@ -313,12 +313,12 @@ def before(devices, rows, now, spare, sender, name, state):
         d.note(name, "STATE", sender, state=row["holder"]["before"])
         differs = row["last"] not in ("unknown", row["holder"]["before"])
         return f"NOTED {name}" + (f" differs from last={json.dumps(row['last'], ensure_ascii=False)}: "
-                                  "tell the desk before you change anything" if differs else "")
+                                  "tell the manager before you change anything" if differs else "")
     return change(devices, rows, now, spare, do)
 
 
 def free(devices, rows, now, spare, name, state):
-    """Only when the user said so to the desk itself."""
+    """Only when the user said so to the manager itself."""
     def do(d):
         row = d.row(name)
         if row["state"] != DIRTY:
@@ -350,7 +350,7 @@ def sweep(devices, rows, now, spare):
 
 
 def newcomers(rows, ours):
-    """Live sessions that the kit did not start and that were not told about the desk yet. Told once."""
+    """Live sessions that the kit did not start and that were not told about the manager yet. Told once."""
     with edit_table("told") as told:
         new = [r for r in rows if r.get("pid") and r.get("name") and r.get("sessionId")
                and r["name"] not in ours and r["sessionId"] not in told]
@@ -363,7 +363,7 @@ def wanted_notices():
     for name, row in read_table("ledger").items():
         if row["state"] == DIRTY:
             out[f"dirty-{name}"] = (f"Check and free {name}", f"State: {row['last']}\nWaiting: {len(row['queue'])}\n"
-                                    "When it is fine again, say so in the session device-desk.", None)
+                                    "When it is fine again, say so in the session lab-resource-manager.", None)
         elif (row["holder"] or {}).get("told"):
             out[f"overdue-{name}"] = (f"{name} is overdue", f"{row['holder']['name']} has it and does not answer.", None)
     return out

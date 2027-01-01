@@ -36,7 +36,7 @@ class Docs(unittest.TestCase):
         self.assertEqual(set(re.findall(r"^\| `/a (\w+)`", text, re.M)), author.WORDS)
 
     def test_device_messages_agree(self):
-        guide, borrower = ((DOCS / f"{n}.md").read_text() for n in ("device-desk", "borrowing"))
+        guide, borrower = ((DOCS / f"{n}.md").read_text() for n in ("lab-resource-manager", "borrowing"))
         table = guide.split("| Message | Meaning |")[1].split("\n\n")[0]
         self.assertEqual(set(re.findall(r"^\| `([A-Z]+)", table, re.M)), set(lines.DESK_ASKS))
         self.assertEqual(set(re.findall(r"^\| `([A-Z]+)` \|", guide.split("## States")[1].split("\n\n")[1], re.M)), set(lines.DEVICE_STATES))
@@ -47,7 +47,7 @@ class Docs(unittest.TestCase):
             self.assertRegex(borrower, rf"(?m)^\| `{answer}`")
 
     def test_every_session_guide_has_permissions(self):
-        for name in ("dispatcher", "review-session", "author-session", "device-desk", "invariant-desk"):
+        for name in ("dispatcher", "review-session", "author-session", "lab-resource-manager", "invariant-desk"):
             text = (DOCS / f"{name}.md").read_text()
             self.assertRegex(text, r"## Permissions\n\n\| Just do \| Ask first.* \| Never \|", name)
 

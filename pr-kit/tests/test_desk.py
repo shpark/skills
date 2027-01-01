@@ -143,7 +143,7 @@ class Desk(Base):
 
     def test_without_the_desk(self):
         self.assertIn("GRANT", self.ask("a", direct=True))
-        self.assertRegex(self.ask("b", direct=True), "REFUSE dummy-1 .*desk is off")
+        self.assertRegex(self.ask("b", direct=True), "REFUSE dummy-1 .*manager is off")
         self.assertNotIn("queue", self.say("b", "LIST"))
         self.devices = {"dummy-1": {"timezone": "Asia/Seoul", "hours": ["09:00-18:00"]}}
         self.ask("b")                        # waits; then the device is returned when it is closed

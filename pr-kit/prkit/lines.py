@@ -1,7 +1,7 @@
 """Every name a tick may print, with its meaning. The procedures explain what to do for each."""
 DEVICE_STATES = ("FREE", "HELD", "DIRTY")
 DESK_ASKS = ("REQUEST", "EXTEND", "RETURN", "LIST")      # from a borrower
-DESK_ANSWERS = ("GRANT", "WAIT", "REFUSE")               # from the desk
+DESK_ANSWERS = ("GRANT", "WAIT", "REFUSE")               # from the manager
 DESK_SWEEP = {
     "IDLE": "nothing to do",
     "GONE": "the holder vanished; the device is DIRTY now",

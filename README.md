@@ -12,7 +12,7 @@ Each folder in `skills/` is one skill: a `SKILL.md` with a name, a description t
 | [pr-review-desk](skills/pr-review-desk/SKILL.md) | Watches for your `/r` comments and has background sessions review those PRs. Part of [pr-kit](pr-kit/README.md) |
 | [pr-author-desk](skills/pr-author-desk/SKILL.md) | Watches your own PRs and prepares fixes and answers to reviews. Part of pr-kit |
 | [open-review-session](skills/open-review-session/SKILL.md), [open-author-session](skills/open-author-session/SKILL.md) | Open the background session of a PR beside your terminal. Part of pr-kit |
-| [device-desk](skills/device-desk/SKILL.md) | Lends shared devices to one session at a time. Part of pr-kit |
+| [lab-resource-manager](skills/lab-resource-manager/SKILL.md) | Lends shared devices to one session at a time. Part of pr-kit |
 | [invariant-desk](skills/invariant-desk/SKILL.md) | Tends a catalog of what must always hold, fed by your PR reviews. Part of pr-kit |
 | [explain-with-figures](skills/explain-with-figures/SKILL.md) | Explains the current work or a PR as a local page. Needs [clean-figures](https://github.com/shpark/clean-figures) |
 | [serve-pages](skills/serve-pages/SKILL.md) | Shows local HTML files and folders from one small web server |

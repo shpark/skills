@@ -38,7 +38,7 @@ def main():
     p.add_argument("do", choices=("message", "before", "sweep", "skip", "free", "newcomers"))
     p.add_argument("device", nargs="?", default="")
     p.add_argument("--from", dest="sender", default="", help="name of the session that asks")
-    p.add_argument("--direct", action="store_true", help="the desk is off: lend only what is free, never queue")
+    p.add_argument("--direct", action="store_true", help="the manager is off: lend only what is free, never queue")
     p.add_argument("--state", default="", help="state of the device")
     add("status", "jobs, dispatchers and sessions")
     p = add("open", "open the PR session beside this terminal", "side", "pr")
@@ -82,7 +82,7 @@ def main():
     elif o.cmd == "desk":
         rows = sessions.listing()
         if o.do == "newcomers":
-            ours = set(core.read_table("sessions")) | {"device-desk", "pr-review-desk", "pr-author-desk", "invariant-desk"}
+            ours = set(core.read_table("sessions")) | {"lab-resource-manager", "pr-review-desk", "pr-author-desk", "invariant-desk"}
             print(desk.newcomers(rows, ours))
             return
         base = (desk.load_devices(), rows, time.time(), config["restore_minutes"] * 60)
