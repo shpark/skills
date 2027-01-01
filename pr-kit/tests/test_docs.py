@@ -47,7 +47,7 @@ class Docs(unittest.TestCase):
             self.assertRegex(borrower, rf"(?m)^\| `{answer}`")
 
     def test_every_session_guide_has_permissions(self):
-        for name in ("dispatcher", "review-session", "author-session", "lab-resource-manager", "invariant-desk"):
+        for name in ("dispatcher", "review-session", "author-session", "lab-resource-manager", "invariants-manager"):
             text = (DOCS / f"{name}.md").read_text()
             self.assertRegex(text, r"## Permissions\n\n\| Just do \| Ask first.* \| Never \|", name)
 

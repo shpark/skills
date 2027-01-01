@@ -314,11 +314,11 @@ class Guide(unittest.TestCase):
         self.assertEqual(set(new), set(catalog.NEEDED) | set(catalog.OPTIONAL))
 
     def test_edit_examples(self):
-        text = (self.DOCS / "invariant-desk.md").read_text().split("```json")[1].split("```")[0]
+        text = (self.DOCS / "invariants-manager.md").read_text().split("```json")[1].split("```")[0]
         self.assertEqual({json.loads(x)["do"] for x in text.strip().splitlines()}, {"set", "clarify", "propose", "advise", "accept"})
 
     def test_every_line_has_a_row(self):
-        text = (self.DOCS / "invariant-desk.md").read_text()
+        text = (self.DOCS / "invariants-manager.md").read_text()
         code = (INV.parent / "prkit/audit.py").read_text()
         printed = set(audit.re.findall(r'f"([A-Z]{3,}) \{', code)) | {"MERGED", "CLOSED"}
         self.assertEqual(set(audit.re.findall(r"^\| `([A-Z]+)", text, audit.re.M)), printed)

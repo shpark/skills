@@ -5,7 +5,7 @@ Lets Claude Code sessions do two chores on GitHub PRs, under your own account an
 - **Reviewer:** comment `/r` on a PR. A background session reviews it, posts, and looks again when the author pushes or answers. [All commands](docs/review-help.md)
 - **Author:** when your PR gets a review, a session checks each point, prepares fixes and answers, and asks you before it pushes. After `/a auto` on that PR it pushes without asking. [All commands](docs/author-help.md)
 
-Reviews can also keep a **catalog of invariants**: what must hold however the code changes. Each review checks the PR against it and adds what it found. A session tends it once a day, and you decide every change of meaning. It is off until you write `inv/domains.json` in the state folder, see [domains.example.json](domains.example.json). Say "start the invariant desk" for help.
+Reviews can also keep a **catalog of invariants**: what must hold however the code changes. Each review checks the PR against it and adds what it found. A session tends it once a day, and you decide every change of meaning. It is off until you write `inv/domains.json` in the state folder, see [domains.example.json](domains.example.json). Say "start the invariants manager" for help.
 
 If the sessions share test devices, a third session lends those out one at a time. Nothing here merges.
 

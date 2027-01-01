@@ -18,8 +18,8 @@ Sections are those of the specification that this was built from. Tests run with
 | 5 unanswered reviews, ready to merge | `prkit/author.py` `tick()` | `tests.test_author.Feedback`, `Merge` |
 | 5 approval, moved branch, lease | `prkit/post.py` `allow()`, `push()` | `tests.test_flow.Flow.test_human_mode_needs_approval`, `test_moved_branch_is_not_overwritten`, `test_rewrite_must_be_asked_for` |
 | 6 devices | `prkit/desk.py`, `docs/lab-resource-manager.md`, `docs/borrowing.md` | `tests.test_desk` |
-| 7 skills | `../skills/`: pr-review-manager, pr-author-manager, open-review-session, open-author-session, explain-with-figures, serve-pages, lab-resource-manager, invariant-desk | `tests.test_pages` for the page server |
-| 7 invariant catalog (own document) | `inv`, `prkit/catalog.py`, `prkit/audit.py`, `prkit/draw.py`, `docs/invariants.md`, `docs/invariant-desk.md` | `tests.test_inv`: the numbers in the test names are those of its checks |
+| 7 skills | `../skills/`: pr-review-manager, pr-author-manager, open-review-session, open-author-session, explain-with-figures, serve-pages, lab-resource-manager, invariants-manager | `tests.test_pages` for the page server |
+| 7 invariant catalog (own document) | `inv`, `prkit/catalog.py`, `prkit/audit.py`, `prkit/draw.py`, `docs/invariants.md`, `docs/invariants-manager.md` | `tests.test_inv`: the numbers in the test names are those of its checks |
 | 8 notices | `prkit/jobs.py` `wanted_notices()`, `sync_notices()` | `tests.test_flow.Flow.test_notices_open_and_close` |
 | 9 GitHub details | `prkit/post.py` | `tests.test_flow.Flow.test_reply_goes_to_the_first_comment`, `test_review` |
 

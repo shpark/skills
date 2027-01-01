@@ -58,7 +58,7 @@ Only when a Critical or Major item is referred to and its sentence alone is hard
 
 CronCreate with `17 9 * * *`, repeating, and this prompt, with real values for INV and the full path of this document:
 
-> Run `python3 INV tidy`. Then follow "The daily check" in docs/invariant-desk.md.
+> Run `python3 INV tidy`. Then follow "The daily check" in docs/invariants-manager.md.
 
 The task runs only while this session is open and idle. Claude Code removes it 30 days after it was made, and no line warns of that: when CronList shows that it is older than 25 days, make a new one and delete the old one.
 
