@@ -56,6 +56,17 @@ The review stays as it is, whatever happens here. Do not record a review that is
 - **status:** `holds` no violation known, `violated` broken in the default branch, `pending` made by a PR that is not merged, `candidate` weak evidence.
 - **violations:** `{"pr", "state", "what"}`. `open` is in the default branch, `in-pr` only in a PR. `fixed` also needs `fixed_by`, and that PR must be merged into the default branch.
 
+## After looking again
+
+A second look often posts no review, only an answer in a thread. If the finding was about a catalog item, record the answer, or the catalog goes on showing the violation:
+
+```json
+{"pr": "app#12", "head": "FULL ID OF THE NEW HEAD", "url": "ADDRESS THAT kit reply PRINTED",
+ "checked": [{"id": "INV-LEND-0007", "result": "holds"}]}
+```
+
+`INV show ID` without `--without` shows if the item has an `in-pr` violation of this PR. `holds` removes it. The history keeps both results.
+
 ## Working on the user's own PR
 
 Before each `kit push`: `git diff BASE...HEAD | INV for -`, and check the items that matter. If the change breaks one on purpose, ask the user first, also in mode `auto`.

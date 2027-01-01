@@ -161,6 +161,31 @@ class Inv(unittest.TestCase):
         self.pr(3, author="me")
         self.assertIn("INV-LEND-0001 new", self.put(3, new=[item()], url=url(3))[0])
 
+    def test_answer_after_a_second_look(self):
+        """The fix was confirmed in a thread, without a new review."""
+        self.put(new=[item(violations=[{"pr": "app#1", "state": "in-pr", "what": "w"}])])
+        page = lambda: (catalog.folder() / "pages/index.html").read_text()
+        self.run_inv("draw")
+        self.assertIn("no known violation in the default branch, broken in app#1", page())
+        self.pr(1, reviews=((10, "COMMENTED"), (15, "COMMENTED")))
+        answer = lambda who="me", role="reviewer", review=15: self.gh.update({"repos/me/app/pulls/comments/77": {
+            "user": {"login": who}, "body": f"Confirmed.\n\n🤖 **pr-kit** · {role}", "pull_request_review_id": review}}) or self.pr(1, reviews=())
+        again = dict(url=url(1) + "#discussion_r77", checked=[dict(id="INV-LEND-0001", result="holds")])
+        for wrong in (dict(who="eve"), dict(role="author")):
+            answer(**wrong)
+            self.refuse("not one of the reviewer side", **again)
+        answer(review=999)
+        self.refuse("HTTP 404", **again)
+        answer()
+        self.refuse("the review is about", **again, head="b" * 40)
+        self.put(**again)
+        self.assertEqual(self.items()["INV-LEND-0001"]["violations"], [])
+        before = self.raw()
+        self.put(**again)
+        self.assertEqual(before, self.raw())
+        self.run_inv("draw")
+        self.assertNotIn("broken in", page())
+
     def test_5_four_new_items(self):
         four = [item(f"thing-number-{w}", f"{w.title()} {w}ly stays {w}.", broken_by=w, check=w) for w in ("red", "green", "blue", "pink")]
         near = {f"thing-number-{w}": "another colour" for w in ("red", "green", "blue", "pink")}

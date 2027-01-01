@@ -51,7 +51,8 @@ If you find nothing on the first review, post that, with what you checked.
 3. For each open thread of yours: if the problem is gone, answer with the evidence, then close it.
    `KIT reply JOB COMMENT_ID --file FILE`, then `KIT resolve JOB THREAD_ID`.
 4. If the author disagrees, check their reason. Right: say so and close the thread. Wrong: answer once with new evidence. Do not repeat an argument.
-5. Post a new review only for new findings or a changed verdict. Otherwise post nothing. Never repeat a finding that has a thread.
+5. With a catalog: when you confirmed in a thread that an invariant holds again, record it, see "After looking again" in `invariants.md`.
+6. Post a new review only for new findings or a changed verdict. Otherwise post nothing. Never repeat a finding that has a thread.
 
 ## Questions
 

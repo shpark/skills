@@ -61,6 +61,8 @@ In a private test repository on GitHub, 2026-12-31 and 2027-01-01, with Claude C
 - The daily check of the keeper, once, by a fresh session on a copy: it recorded the missing review, proposed a merge and did not do it, and marked a wrong sentence as violated and left it as it was.
 - Pages of the catalog in Chromium, 1280 and 390 pixels wide: grade buttons, reload, link to a hidden item, old addresses, no script, no sideways scrolling.
 
+- In a public demo repository, 2027-01-01, by another session and with a state folder of its own: both managers as background sessions under their present names, three reviews at once into one catalog without duplicates, and the whole loop in mode `auto`. It showed that a second look did not tell the catalog that a violation was gone, and that the pages called such an item free of violations.
+
 What these runs changed: sessions did not get `PR_KIT_HOME`; the guides did not say that the deny rules come from pr-kit, so a session refused to use `kit push`; auto mode refused `kit push`; a note claimed that an unchanged PR had moved; refusals of `inv record` came one after the other.
 
 ## Not run

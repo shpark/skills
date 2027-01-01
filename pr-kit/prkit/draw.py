@@ -42,7 +42,12 @@ def link(url, text):
 
 
 def status(item):
-    return f'<span class="{"bad" if item["status"] == "violated" else ""}">{LABEL[item["status"]]}</span>'
+    """The status is about the default branch. What is broken only in a PR stands beside it."""
+    prs = sorted({v.get("pr", "a PR") for v in item["violations"] if v["state"] == "in-pr"})
+    text = LABEL[item["status"]]
+    if prs:
+        text = (f"{text} in the default branch" if item["status"] in ("holds", "violated") else text) + f", broken in {', '.join(prs)}"
+    return f'<span class="{"bad" if item["status"] == "violated" or prs else ""}">{esc(text)}</span>'
 
 
 def sources(item, limit=None):

@@ -296,12 +296,17 @@ def read_source(config, data):
     repo, number = data["pr"].split("#")
     path = "/".join(github.owner_name(config, repo))
     pr = pr_facts(config, data["pr"])
-    m = re.fullmatch(rf"https://github\.com/{re.escape(path)}/pull/{number}(?:#pullrequestreview-(\d+))?", data["url"], re.I)
+    m = re.fullmatch(rf"https://github\.com/{re.escape(path)}/pull/{number}(?:#pullrequestreview-(\d+)|#discussion_r(\d+))?", data["url"], re.I)
     if not m:
-        raise Stop(f"nothing written:\n- url must be a review of {path}/pull/{number}")
-    at = pr["created"]
-    if m[1]:
-        review = json.loads(github.gh("api", f"repos/{path}/pulls/{number}/reviews/{m[1]}"))
+        raise Stop(f"nothing written:\n- url must be a review of {path}/pull/{number}, or an answer in one of its threads")
+    at, review_id = pr["created"], m[1]
+    if m[2]:                                       # GitHub files each answer under a review of its own
+        c = json.loads(github.gh("api", f"repos/{path}/pulls/comments/{m[2]}"))
+        if c["user"]["login"].lower() != config["account"].lower() or github.bot_role(c["body"]) != "reviewer":
+            raise Stop("nothing written:\n- the answer is not one of the reviewer side")
+        review_id = c["pull_request_review_id"]
+    if review_id:
+        review = json.loads(github.gh("api", f"repos/{path}/pulls/{number}/reviews/{review_id}"))
         if review["state"] == "PENDING" or not review.get("submitted_at"):
             raise Stop("nothing written:\n- the review is not posted yet (pending)")
         if not review["commit_id"].startswith(data["head"]):
