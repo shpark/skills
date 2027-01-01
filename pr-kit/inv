@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""inv: the catalog of invariants. Reviews read it and add to it, a keeper session tends it."""
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from prkit import audit, catalog, core, draw  # noqa: E402
+
+
+def text_of(path):
+    return sys.stdin.read() if path == "-" else Path(path).read_text()
+
+
+def redraw(domains):
+    with catalog.edit_catalog(domains) as (items, redirects):
+        return draw.draw(items, redirects, domains)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("for", help="items that a diff may touch: git diff A...B | inv for -")
+    p.add_argument("diff", help="a file, or - for stdin")
+    p = sub.add_parser("find", help="the 8 most similar items")
+    p.add_argument("text")
+    p = sub.add_parser("show", help="one item, as JSON")
+    p.add_argument("id")
+    p.add_argument("--without", metavar="PR", help="leave out what the reviews of this PR said, like app#12")
+    sub.add_parser("names", help="the domains and impacts that an item can have")
+    p = sub.add_parser("record", help="put in what a posted review found")
+    p.add_argument("file")
+    p.add_argument("--dry-run", action="store_true", help="check everything, write nothing")
+    p = sub.add_parser("edit", help="for the keeper: change one item, from a JSON file")
+    p.add_argument("file")
+    p.add_argument("--approved", metavar="WORDS", help="what the user said to decide a proposal")
+    p = sub.add_parser("tidy", help="for the keeper: what needs care")
+    p.add_argument("--done", action="store_true", help="the lines of the last check were handled")
+    sub.add_parser("draw", help="draw all pages again and check their links")
+    o = ap.parse_args()
+    domains = catalog.load_domains()
+    if o.cmd in ("for", "find", "show"):
+        items, redirects = catalog.read_catalog()
+    if o.cmd == "for":
+        print("\n".join(catalog.touched(text_of(o.diff), items, domains)) or "nothing in the catalog matches")
+    elif o.cmd == "names":
+        for name, d in domains["domains"].items():
+            print(f"domain {name}: {d.get('title', name)} {' '.join(d.get('paths', []))}".rstrip())
+        for name, g in domains["impacts"].items():
+            print(f"impact {name}: {g}")
+    elif o.cmd == "find":
+        for _, i in catalog.similar(o.text, items):
+            print(f"{i['id']} {catalog.grade(i, domains)} {i['statement']}")
+    elif o.cmd == "show":
+        item = catalog.find_item(items, redirects, o.id)
+        if not item:
+            raise core.Stop(f"no item {o.id!r}")
+        item = catalog.without(item, o.without) if o.without else item
+        print(json.dumps({"grade": catalog.grade(item, domains), **item}, ensure_ascii=False, indent=1))
+    elif o.cmd == "record":
+        print("\n".join(catalog.record(core.load_config(), json.loads(text_of(o.file)), o.dry_run)) or "nothing to record")
+        if not o.dry_run:
+            redraw(domains)
+    elif o.cmd == "edit":
+        print(catalog.edit(core.load_config(), json.loads(text_of(o.file)), audit.stamp(time.time()), o.approved))
+        redraw(domains)
+    elif o.cmd == "tidy":
+        print(audit.done() if o.done else "\n".join(audit.tidy(core.load_config())))
+    elif o.cmd == "draw":
+        print(redraw(domains))
+        broken = draw.broken_links()
+        if broken:
+            raise core.Stop("broken links:\n" + "\n".join(broken))
+
+
+try:
+    main()
+except core.Stop as e:
+    sys.exit(f"inv: {e}")
+except (json.JSONDecodeError, FileNotFoundError) as e:
+    sys.exit(f"inv: bad input: {type(e).__name__} {e}")

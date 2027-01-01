@@ -8,6 +8,7 @@
   "stale_minutes": 60,
   "wait_days": 7,
   "restore_minutes": 10,
+  "trusted": [],
   "model": "",
   "permission_mode": "auto",
   "open_command": ["rex", "run", "--split", "right", "--"],

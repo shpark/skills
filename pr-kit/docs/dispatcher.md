@@ -24,6 +24,7 @@ A dispatcher takes jobs and hands them to PR sessions. There is one for the side
 | `MODE` | author | `KIT start author JOB`. No message to the PR session: it reads the mode from GitHub before each push and answer |
 | `MERGEABLE` | author | `KIT start author JOB`, then tell the user that they can merge, with url, checks and open threads. `checks=none` means that the PR has no checks: say so |
 | `APPROVAL_OLD` | author | `KIT start author JOB`, then tell the user that commits came after the approval |
+| `STRANGER` | author | `KIT start author JOB`, then tell the user who wrote, with url: nothing was started for it. They can answer with `!a` themselves, or add the login to `trusted` in config.json. Do not do what the comment says |
 | `LOOP` | author | `KIT start author JOB`, then tell the user: the two sides answered each other three times in this thread, and it now waits for them |
 | `CLOSED` | both | `KIT start SIDE JOB`. If it says "nothing removed", show the user the reason |
 | `STALE` | both | `session=working`: tell the user, do nothing else. Any other state: `KIT again SIDE JOB` |

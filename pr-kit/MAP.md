@@ -18,7 +18,8 @@ Sections are those of the specification that this was built from. Tests run with
 | 5 unanswered reviews, ready to merge | `prkit/author.py` `tick()` | `tests.test_author.Feedback`, `Merge` |
 | 5 approval, moved branch, lease | `prkit/post.py` `allow()`, `push()` | `tests.test_flow.Flow.test_human_mode_needs_approval`, `test_moved_branch_is_not_overwritten`, `test_rewrite_must_be_asked_for` |
 | 6 devices | `prkit/desk.py`, `docs/device-desk.md`, `docs/borrowing.md` | `tests.test_desk` |
-| 7 skills | `../skills/`: pr-review-desk, pr-author-desk, open-review-session, open-author-session, explain-with-figures, serve-pages, device-desk | `tests.test_pages` for the page server |
+| 7 skills | `../skills/`: pr-review-desk, pr-author-desk, open-review-session, open-author-session, explain-with-figures, serve-pages, device-desk, invariant-desk | `tests.test_pages` for the page server |
+| 7 invariant catalog (own document) | `inv`, `prkit/catalog.py`, `prkit/audit.py`, `prkit/draw.py`, `docs/invariants.md`, `docs/invariant-desk.md` | `tests.test_inv`: the numbers in the test names are those of its checks |
 | 8 notices | `prkit/jobs.py` `wanted_notices()`, `sync_notices()` | `tests.test_flow.Flow.test_notices_open_and_close` |
 | 9 GitHub details | `prkit/post.py` | `tests.test_flow.Flow.test_reply_goes_to_the_first_comment`, `test_review` |
 
@@ -33,28 +34,46 @@ Sections are those of the specification that this was built from. Tests run with
 - APPROVE without `/r auto`, or with a 🧨, 🤨 or 🙋 in an inline comment.
 - Pushing and answering reviews in mode `human` without `--approved`. The mode is read from GitHub each time.
 - Pushing over a branch that moved. Rewriting history without `--rewrite`.
+- Starting author work for a comment by someone who has no role in the repository and is not in `trusted`. It is reported as `STRANGER`. Their approval does not count either.
 - Closing threads that the reviewer side did not open.
 - `gh pr merge`, `close`, `review`, `comment`, `edit` and `git push` in PR sessions, by `permissions.deny`.
+- Invariants: a review cannot change a sentence, record an unposted review, or call a violation fixed before the fix is in the default branch.
 - Lending a device twice, returns and extensions by others, loans outside the hours.
 
 ## Prevented only by the guides
 
-- `--approved` holds what the session writes there. `kit` cannot know if the user said it.
+- `--approved` holds what the session writes there. `kit` cannot know if the user said it. Author sessions may run `kit push`, `reply` and `comment` without a question from Claude Code, since auto mode otherwise refuses the push also after `/a auto`. So in mode `human` only the guide keeps a session from claiming an approval. The same goes for `inv edit --approved`.
+- PR sessions can still read comments of strangers through `kit show` and `gh`. That they do not follow them depends on the guide.
 - `permissions.deny` compares text. `gh api`, another shell form or a script can still merge or push. A branch protection rule on GitHub is the real limit.
 - A 🧨, 🤨 or 🙋 that stands only in the text of an approving review is not detected.
 - `kit desk --from` and `kit desk free` believe the session that calls them.
 - Whether a device was really restored.
 
+## Run for real
+
+In a private test repository on GitHub, 2026-12-31 and 2027-01-01, with Claude Code 2.1.358. PR sessions and dispatchers were background sessions.
+
+- Both dispatchers with their own cron task: a tick every 5 minutes, jobs taken and handed over, one line when nothing is new.
+- **The whole loop without a person, mode `auto`:** `/r lab` on a PR with a planted bug. The reviewer found it and posted steps that show it. The author session fixed it, pushed and answered. At a later tick the reviewer checked the fix, answered and closed its thread.
+- Mode `human`: pushing and answering refused without `--approved`. Here the building session typed the commands.
+- A message to a live session, and a second start for a job that did not end.
+- A review with the catalog: table with 🆕 in the posted text, recorded afterwards, shown on the pages. The first try posted but could not record, which led to `inv names` and to all refusals at once. `inv tidy` then reported that review as unrecorded.
+- The daily check of the keeper, once, by a fresh session on a copy: it recorded the missing review, proposed a merge and did not do it, and marked a wrong sentence as violated and left it as it was.
+- Pages of the catalog in Chromium, 1280 and 390 pixels wide: grade buttons, reload, link to a hidden item, old addresses, no script, no sideways scrolling.
+
+What these runs changed: sessions did not get `PR_KIT_HOME`; the guides did not say that the deny rules come from pr-kit, so a session refused to use `kit push`; auto mode refused `kit push`; a note claimed that an unchanged PR had moved; refusals of `inv record` came one after the other.
+
 ## Not run
 
-- **PR sessions for real.** Claude Code refused to start one, since the test clone was not trusted yet. So the parts that need a session were not run: starting, `SEND`, a session that reviews or fixes by itself, stopping one in the middle.
-- Dispatcher and device desk as open sessions: the cron task, two dispatchers at once, reviving, two sessions that share a device.
+- Reviving a dispatcher, two dispatchers for one side, stopping a PR session in the middle, 30 days of cron.
+- Two real sessions that share a device. The desk was run only by its command and with guides read by fresh sessions.
+- The user approving in a PR session in mode `human`.
+- The keeper of the catalog as an open session with its cron task. Filling a catalog from past reviews.
+- `STRANGER` with a real stranger.
 - `kit open` with a terminal program, notices with the real arrakeen, explain-with-figures from start to end.
 - Whether each skill is called for the right requests and only those.
 - `/r draft` and `/r auto` with approval on GitHub, PRs from forks, PRs with more than 100 comments (only the last 100 are read).
 - The situations in `tests/scenarios.md` were asked once each, not three times. B2, B4 to B6, B10 to B12, B14, C2, C4 and G8 of the verification were not asked.
-
-Run on GitHub, in a private test repository on 2026-12-31, with the building session typing the commands that a PR session would run: check, ticks, `/r`, `/a help`, review, answer in a thread, closing it, refusing a second post, refusing to push in mode `human`, push and answer after `/a auto`.
 
 ## Different from the specification
 
@@ -65,3 +84,5 @@ Run on GitHub, in a private test repository on 2026-12-31, with the building ses
 - The desk has commands beside the messages: `before` (note the measured state), `skip` (a `GRANT` did not arrive), `free`, `newcomers`. A `GRANT` can have `missing="..."`.
 - A request for longer than a device's hours is shortened, not refused. An extension beyond them is refused.
 - Commands from more than 24 hours before the first tick are ignored.
+- Only people with a role in the repository, and the list `trusted`, start author work.
+- The catalog lives in the state folder, and `inv` uses the repositories of `config.json`. `record` also takes `checked`: whether known items hold in this PR. `inv names`, `edit` and `draw` are extra commands.

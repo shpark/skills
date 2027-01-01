@@ -1,0 +1,7 @@
+{
+  "domains": {
+    "lending": {"code": "LEND", "title": "Lending", "paths": ["lending/"]},
+    "shelf": {"code": "SHELF", "title": "Shelves", "paths": ["shelf/"]}
+  },
+  "impacts": {"wrong-data": "Major"}
+}

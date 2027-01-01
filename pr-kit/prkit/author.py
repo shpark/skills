@@ -25,6 +25,21 @@ def mode(pr, me):
     return parse(max(said, key=lambda c: (c["created"], c["id"]))["body"])[1][0] if said else "human"
 
 
+def heard(c, config):
+    """Whose words may start work: the user, people with a role in the repository, and the list "trusted"."""
+    return c["author"] == config["account"] or c["member"] or c["author"].lower() in {t.lower() for t in config["trusted"]}
+
+
+def only_heard(pr, config):
+    """(the PR without the words of strangers, those words)"""
+    keep = lambda found: [c for c in found if heard(c, config)]
+    threads = [{**t, "comments": keep(t["comments"])} for t in pr["threads"]]
+    strange = [c for c in pr["comments"] if not c["app"]] + [r for r in pr["reviews"] if r["body"].strip()] + \
+        [c for t in pr["threads"] if not t["resolved"] for c in t["comments"]]
+    return {**pr, "comments": keep(pr["comments"]), "reviews": keep(pr["reviews"]), "threads": threads}, \
+        [c for c in strange if not heard(c, config) and c["created"]]
+
+
 def from_reviewer(c, me):
     """Someone else, or the reviewer session that posts under the user's account."""
     return c["author"] != me or bot_role(c["body"]) == "reviewer"
@@ -82,6 +97,13 @@ def tick(prs, state, jobs, config, now):
         if pr["author"] != me:
             continue
         row = state.setdefault(key, {"mode": "human"})
+        pr, strange = only_heard(pr, config)
+        told = {i for j in mine if j["pr"] == key for i in j.get("strange", [])}
+        strange = [c for c in strange if c["id"] not in told and seconds(c["created"]) >= start]
+        if strange:
+            last = max(strange, key=lambda c: (c["created"], c["id"]))
+            yield "STRANGER", key, f"s-{last['id']}", {"kind": "stranger", "strange": [c["id"] for c in strange],
+                                                       "who": ",".join(sorted({c["author"] for c in strange})), "url": last["url"]}
         current = mode(pr, me)
         if current != row["mode"]:
             yield "MODE", key, f"m-{key}-{current}-{int(now)}", {"kind": "mode", "mode": current}

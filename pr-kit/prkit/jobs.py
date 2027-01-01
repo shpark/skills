@@ -75,7 +75,7 @@ def describe(d):
     if d.get("options"):
         o = d["options"]
         parts += o["words"] + ["+" + v for v in o["plus"]] + ["-" + v for v in o["minus"]] + [f"unknown:{u}" for u in o["unknown"]]
-    parts += [f"{k}={d[k]}" for k in ("mode", "url", "checks", "open_threads") if k in d]
+    parts += [f"{k}={d[k]}" for k in ("mode", "who", "url", "checks", "open_threads") if k in d]
     if d.get("items"):
         parts.append(f"items={len(d['items'])}")
     return " " + " ".join(map(str, parts)) if parts else ""
@@ -186,6 +186,7 @@ def again(side, job_id, config, now=None):
             raise Stop(f"{job_id} is not a running {side} job")
         job.update(state="running", at=now or time.time(), tries=job.get("tries", 1) + 1)
         job.pop("told", None)
+        job.pop("note", None)
     return deliver(config, job_id, job, again=True)
 
 
@@ -220,7 +221,7 @@ def wanted_notices(side, config, prs, rows, silent):
                                       f"Open it: claude attach {row['id']}", None)
     if side == "author":
         for pr in prs:
-            ok = author.approval(pr) if pr["state"] == "OPEN" and pr["author"] == config["account"] else None
+            ok = author.approval(author.only_heard(pr, config)[0]) if pr["state"] == "OPEN" and pr["author"] == config["account"] else None
             if ok and pr["checks"] in ("SUCCESS", None):
                 out[f"merge-{pr['key']}"] = (f"Merge {pr['key']}: {pr['title']}", "Approved, no failing checks." if ok == "current"
                                              else "Approved, but commits came after the approval.", pr["url"])

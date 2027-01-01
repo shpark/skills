@@ -82,7 +82,7 @@ def main():
     elif o.cmd == "desk":
         rows = sessions.listing()
         if o.do == "newcomers":
-            ours = set(core.read_table("sessions")) | {"device-desk", "pr-review-desk", "pr-author-desk"}
+            ours = set(core.read_table("sessions")) | {"device-desk", "pr-review-desk", "pr-author-desk", "invariant-desk"}
             print(desk.newcomers(rows, ours))
             return
         base = (desk.load_devices(), rows, time.time(), config["restore_minutes"] * 60)

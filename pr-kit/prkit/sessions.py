@@ -10,14 +10,16 @@ ROOT = Path(__file__).resolve().parent.parent
 GUIDE = {"review": ROOT / "docs/review-session.md", "author": ROOT / "docs/author-session.md"}
 # Text matching can be got around (for example with gh api). MAP.md says what this does not stop.
 DENY = ["Bash(gh pr merge *)", "Bash(gh pr close *)", "Bash(gh pr review *)", "Bash(gh pr comment *)",
-        "Bash(gh pr edit *)", "Bash(git push *)"]
+        "Bash(gh pr edit *)", "Bash(git push *)", f"Bash(python3 {ROOT / 'inv'} edit *)"]
 
 
 def allow(name, side):
-    """What a PR session needs all the time. Writing for the author side stays with the permission mode."""
-    words = ["show", "end", "status"] + (["review", "reply", "comment", "resolve"] if side == "review" else [])
+    """What a PR session needs all the time. For the author side that includes pushing and answering: without it
+    the auto mode check refuses `kit push`, also after /a auto. post.allow() still checks the mode on GitHub."""
+    words = ["show", "end", "status"] + ["reply", "comment"] + (["review", "resolve"] if side == "review" else ["push"])
     drafts = f"/{home().resolve() / 'drafts' / name}/**"        # a rule with // is an absolute path
-    return [f"Bash(python3 {ROOT / 'kit'} {w} *)" for w in words] + \
+    look = ["for", "find", "show", "names"] + (["record"] if side == "review" else [])
+    return [f"Bash(python3 {ROOT / 'kit'} {w} *)" for w in words] + [f"Bash(python3 {ROOT / 'inv'} {w} *)" for w in look] + \
         [f"Read({drafts})", f"Edit({drafts})", f"Read(/{ROOT}/**)"]
 
 
@@ -81,8 +83,8 @@ def prepare(config, key, name, head):
         here = run("git", "rev-parse", "HEAD", cwd=tree).stdout.strip()
         base = run("git", "rev-parse", "--verify", "--quiet", base_ref(name), cwd=tree, check=False).stdout.strip()
         dirty = run("git", "status", "--porcelain", cwd=tree).stdout.strip()
-        if here == head:
-            pass
+        if head in (here, base):
+            pass                                   # up to date, or only work on top that is not pushed yet
         elif dirty or here != base:
             return tree, f"the worktree has unfinished work on {base[:10]}; the PR is at {head[:10]}"
         else:
@@ -105,7 +107,9 @@ def hand_over(config, key, side, text):
     else:
         flags = ["--model", config["model"]] if config["model"] else []
         out = run("claude", "--bg", "--name", name, "--permission-mode", config["permission_mode"], *flags,
-                  "--settings", json.dumps({"permissions": {"allow": allow(name, side), "deny": DENY}}),
+                  "--settings", json.dumps({"permissions": {"allow": allow(name, side), "deny": DENY},
+                                            # background sessions do not get the environment of this command
+                                            "env": {"PR_KIT_HOME": str(home().resolve())}}),
                   text, cwd=worktree(name)).stdout
         how = "started"
     found = re.search(r"backgrounded · (\w+)", out)

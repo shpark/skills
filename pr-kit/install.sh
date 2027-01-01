@@ -5,7 +5,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 skills=${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills
 state=${PR_KIT_HOME:-${XDG_STATE_HOME:-$HOME/.local/state}/pr-kit}
 mkdir -p "$skills" "$state"
-for name in pr-review-desk pr-author-desk open-review-session open-author-session explain-with-figures serve-pages device-desk; do
+for name in pr-review-desk pr-author-desk open-review-session open-author-session explain-with-figures serve-pages device-desk invariant-desk; do
     target=$skills/$name
     if [ -e "$target" ] || [ -L "$target" ]; then
         echo "kept    $target"

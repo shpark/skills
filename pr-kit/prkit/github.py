@@ -42,11 +42,11 @@ def bot_role(body):
 LIST = """query($owner:String!,$name:String!){repository(owner:$owner,name:$name){
  pullRequests(states:OPEN,first:100,orderBy:{field:UPDATED_AT,direction:DESC}){nodes{number updatedAt author{login}}}}}"""
 
-COMMENT = "databaseId author{login __typename} body createdAt updatedAt url"
+COMMENT = "databaseId author{login __typename} authorAssociation body createdAt updatedAt url"
 DETAIL = """query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){
  number title body url state isDraft author{login} headRefOid headRefName headRepository{nameWithOwner} baseRefName baseRefOid updatedAt reviewDecision
  comments(last:100){nodes{%s}}
- reviews(last:100){nodes{databaseId author{login __typename} body state submittedAt url commit{oid}}}
+ reviews(last:100){nodes{databaseId author{login __typename} authorAssociation body state submittedAt url commit{oid}}}
  reviewThreads(last:100){nodes{id isResolved isOutdated path line comments(first:100){nodes{%s}}}}
  commits(last:1){nodes{commit{oid statusCheckRollup{state}}}}}}}""" % (COMMENT, COMMENT)
 
@@ -59,8 +59,13 @@ def is_app(node):
     return (node.get("author") or {}).get("__typename") == "Bot"
 
 
+def is_member(node):
+    """Has a role in the repository. On a public one everybody can comment."""
+    return node.get("authorAssociation") in ("OWNER", "MEMBER", "COLLABORATOR")
+
+
 def plain_comment(c):
-    return dict(id=c["databaseId"], author=login(c), app=is_app(c), body=c["body"] or "", created=c["createdAt"],
+    return dict(id=c["databaseId"], author=login(c), app=is_app(c), member=is_member(c), body=c["body"] or "", created=c["createdAt"],
                 updated=c["updatedAt"], url=c["url"])
 
 
@@ -73,7 +78,7 @@ def plain(repo, d):
         branch=d["headRefName"], head_repo=(d["headRepository"] or {}).get("nameWithOwner"), base=d["baseRefName"], base_oid=d["baseRefOid"], updated=d["updatedAt"],
         decision=d["reviewDecision"], checks=(commit.get("statusCheckRollup") or {}).get("state"),
         comments=[plain_comment(c) for c in d["comments"]["nodes"]],
-        reviews=[dict(id=r["databaseId"], author=login(r), app=is_app(r), body=r["body"] or "", state=r["state"],
+        reviews=[dict(id=r["databaseId"], author=login(r), app=is_app(r), member=is_member(r), body=r["body"] or "", state=r["state"],
                       created=r["submittedAt"], url=r["url"], commit=(r["commit"] or {}).get("oid"))
                  for r in d["reviews"]["nodes"]],
         threads=[dict(id=t["id"], resolved=t["isResolved"], outdated=t["isOutdated"], path=t["path"], line=t["line"],

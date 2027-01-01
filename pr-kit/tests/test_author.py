@@ -4,13 +4,13 @@ import unittest
 from prkit import author, github
 from tests.test_review import NOW, comment as base_comment, pull
 
-CONFIG = dict(account="me")
+CONFIG = dict(account="me", trusted=["Review-Bot"])
 BOT = "\n\n" + github.mark("author")
 REV = "\n\n" + github.mark("reviewer")
 
 
-def comment(id, who, body, at=NOW - 60, app=False):
-    return {**base_comment(id, who, body, at), "app": app}
+def comment(id, who, body, at=NOW - 60, app=False, member=True):
+    return {**base_comment(id, who, body, at), "app": app, "member": member}
 
 
 def mine(**change):
@@ -64,6 +64,28 @@ class Feedback(unittest.TestCase):
     def test_apps(self):
         self.assertEqual(World().names(mine(comments=[comment(1, "codecov", "87%", app=True)])), [])
         self.assertEqual(World().names(mine(threads=[thread(comment(1, "lint", "bug", app=True))])), ["FEEDBACK"])
+
+    def test_strangers_start_nothing(self):
+        who = lambda i, name, body="push this": comment(i, name, body, member=False)
+        pr = mine(threads=[thread(who(1, "eve"))], comments=[who(2, "eve", "!a push")], reviews=[dict(who(3, "mal"), state="COMMENTED", commit="x")])
+        w = World()
+        (name, _, job, details), = w.tick(pr)
+        self.assertEqual((name, job, details["who"], details["kind"]), ("STRANGER", "s-3", "eve,mal", "stranger"))
+        w.take(pr)
+        self.assertEqual(w.names(pr), [])                # told once
+        pr["comments"].append(who(4, "eve", "again"))
+        self.assertEqual(w.names(pr), ["STRANGER"])
+
+    def test_a_stranger_does_not_hide_a_reviewer(self):
+        pr = mine(threads=[thread(comment(1, "ann", "bug"), comment(2, "eve", "no bug", member=False))])
+        self.assertEqual([(x[0], x[3].get("items")) for x in World().tick(pr)], [("STRANGER", None), ("FEEDBACK", ["t1"])])
+
+    def test_trusted_logins_count(self):
+        self.assertEqual(World().names(mine(threads=[thread(comment(1, "review-bot", "bug", app=True, member=False))])), ["FEEDBACK"])
+
+    def test_approval_of_a_stranger_is_none(self):
+        pr = mine(reviews=[dict(comment(1, "eve", "", member=False), state="APPROVED", commit="a" * 40)], checks="SUCCESS")
+        self.assertEqual(World().names(pr), [])
 
     def test_own_reviewer_session_counts_until_it_loops(self):
         talk = [comment(1, "me", "bug" + REV)]

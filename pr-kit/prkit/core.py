@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path
 
 DEFAULTS = {"max_sessions": 3, "quiet_minutes": 10, "stale_minutes": 60, "wait_days": 7,
-            "model": "", "permission_mode": "auto", "open_command": [], "notices_command": [], "restore_minutes": 10}
+            "model": "", "permission_mode": "auto", "open_command": [], "notices_command": [], "restore_minutes": 10, "trusted": []}
 
 
 class Stop(Exception):
@@ -48,6 +48,8 @@ def load_config():
     for key in ("max_sessions", "quiet_minutes", "stale_minutes", "wait_days", "restore_minutes"):
         if type(config[key]) is not int or config[key] < 1:
             raise Stop(f"{path}: {key} must be a whole number of 1 or more")
+    if not isinstance(config["trusted"], list) or not all(isinstance(t, str) for t in config["trusted"]):
+        raise Stop(f"{path}: trusted must be a list of GitHub logins")
     if config["permission_mode"] in ("bypassPermissions", "dontAsk"):
         raise Stop(f"{path}: permission_mode {config['permission_mode']} is not allowed here")
     return config

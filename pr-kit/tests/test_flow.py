@@ -44,7 +44,7 @@ from pathlib import Path
 a, w = sys.argv[1:], Path(os.environ["WORLD"])
 if a[0] == "agents": print((w / "sessions.json").read_text()); sys.exit()
 (w / "claude").open("a").write(json.dumps(a) + "\\n")
-if "--bg" in a: print("backgrounded · 0000test")
+if "--bg" in a: print("backgrounded · 0000fake")
 '''
 
 
@@ -84,7 +84,7 @@ class Flow(unittest.TestCase):
 
     def pr(self, number=3, author="ann", comments=(), state="OPEN"):
         at = stamp(time.time() - 60)
-        nodes = [dict(databaseId=i, author={"login": who, "__typename": "User"}, body=body, createdAt=at, updatedAt=at,
+        nodes = [dict(databaseId=i, author={"login": who, "__typename": "User"}, body=body, authorAssociation="NONE" if who == "eve" else "MEMBER", createdAt=at, updatedAt=at,
                       url=f"https://x/{i}") for i, who, body in comments]
         return dict(number=number, title="t", body="b", url="https://x/pr", state=state, isDraft=False,
                     author={"login": author}, headRefOid=self.head, headRefName="topic", baseRefName="main",
@@ -103,7 +103,7 @@ class Flow(unittest.TestCase):
         return [json.loads(x) for x in path.read_text().splitlines()] if path.exists() else []
 
     def session(self, name="app3-review", **change):
-        return {**dict(id="0000test", sessionId="0000test-0", name=name, kind="background", state="done", startedAt=1), **change}
+        return {**dict(id="0000fake", sessionId="0000fake-0", name=name, kind="background", state="done", startedAt=1), **change}
 
     def names(self, side="review"):
         return [x.split()[0] for x in jobs.tick(side, self.config)]
@@ -149,7 +149,7 @@ class Flow(unittest.TestCase):
         self.set(sessions=[self.session()])
         self.assertEqual(self.begin(), "RESUMED app3-review")
         args = self.log("claude")[0]
-        self.assertEqual(args[:3], ["--resume", "0000test-0", "--bg"])
+        self.assertEqual(args[:3], ["--resume", "0000fake-0", "--bg"])
         self.assertEqual(len(args), 4)
 
     def test_queue(self):
@@ -312,6 +312,25 @@ class Flow(unittest.TestCase):
         with self.assertRaisesRegex(core.Stop, "rewrites history"):
             post.push(self.config, "j", job)
         self.assertIn("pushed", post.push(self.config, "j", job, rewrite=True))
+
+    def test_what_each_side_may_do_without_a_question(self):
+        for side, may, may_not in (("author", {"push", "reply", "comment"}, {"review", "resolve", "record"}),
+                                   ("review", {"review", "reply", "comment", "resolve", "record"}, {"push"})):
+            rules = " ".join(sessions.allow("app3-" + side, side))
+            for w in may:
+                self.assertIn(f" {w} *)", rules)
+            for w in may_not:
+                self.assertNotIn(f" {w} *)", rules)
+            self.assertNotIn(" edit *)", rules)
+
+    def test_work_on_top_of_an_unchanged_pr_is_no_surprise(self):
+        sessions.prepare(self.config, "app#3", "app3-author", self.head)
+        tree = sessions.worktree("app3-author")
+        (tree / "f").write_text("fixed")
+        git("commit", "-qam", "fix", cwd=tree)
+        mine = git("rev-parse", "HEAD", cwd=tree)
+        self.assertIsNone(sessions.prepare(self.config, "app#3", "app3-author", self.head)[1])
+        self.assertEqual(git("rev-parse", "HEAD", cwd=tree), mine)
 
     def test_new_head_does_not_touch_unfinished_work(self):
         tree = self.author_tree()

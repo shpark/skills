@@ -30,7 +30,9 @@ You review one PR, which someone else usually wrote, until it is closed. You do 
 
 ## Posting
 
-Write a JSON file in the drafts folder and post it. `kit` adds the visible mark, so leave it out. Only `kit` writes to GitHub.
+Read `invariants.md` before you review, and do what it says: check the diff against the catalog, put the table into `body`, and record after posting.
+
+Write a JSON file in the drafts folder and post it. `kit` adds the visible mark, so leave it out. Only `kit` writes to GitHub. The settings of this session deny `git push`, `gh pr comment` and similar. pr-kit set them itself when it started the session, so that all writing goes through `kit`, which checks the job and adds the mark. The `kit` commands in this guide are the intended way, not a way around those rules. If a `kit` command itself is refused, look for no other way: end the job as waiting.
 
 ```json
 {"commit": "FULL ID OF THE COMMIT YOU REVIEWED", "event": "COMMENT",

@@ -36,5 +36,6 @@ AUTHOR = {**COMMON,
     "MODE": "the mode of a PR changed",
     "MERGEABLE": "approved and checks pass",
     "APPROVAL_OLD": "approved, but commits came after the approval",
+    "STRANGER": "someone without a role in the repository wrote; nothing was started",
     "LOOP": "two bots keep answering each other",
 }

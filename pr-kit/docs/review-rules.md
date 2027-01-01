@@ -13,7 +13,7 @@
 
 | View | Look at |
 |---|---|
-| `inv` | What must always hold for the data that changed, and whether every path, also the early returns, keeps it |
+| `inv` | What must always hold for the data that changed, and whether every path, also the early returns, keeps it. With the catalog, see `invariants.md` |
 | `perf` | Work added to hot paths: allocation, copies, lock time, complexity. A number or a count, not a feeling |
 | `irq_lock_safety` | Which contexts reach this code. Lock order, sleeping while atomic, a lock shared with an interrupt handler without masking it |
 | `sync` | Shared data without a lock: which write must be visible before which, and which barrier or atomic orders them on both sides |
@@ -42,4 +42,4 @@ If something looks like a 🧨 but you have no steps, first try to make them: a 
 - At most 120 words in view. Longer evidence goes into `<details>`.
 - No taste, no praise, no summary of the diff.
 - Write in the language of the PR.
-- The review text starts with the counts, then at most five lines.
+- The review text starts with the counts, then at most five lines, then the table of `invariants.md` if there is a catalog.
