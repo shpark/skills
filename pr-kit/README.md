@@ -16,7 +16,7 @@ cron (5 min) → dispatcher session → kit tick (no LLM, reads only) → news? 
 
 ## Set up
 
-Needs Linux, Python 3.11, `git`, `gh` (logged in) and Claude Code. Optional: Rex or another terminal program that opens a block, [arrakeen](https://github.com/shpark/arrakeen) for notices, [clean-figures](https://github.com/shpark/clean-figures) for `/r explain`.
+Needs Linux, Python 3.11, `git`, `gh` (logged in) and Claude Code. Optional: Rex or another terminal program that opens a block, [arrakeen](https://github.com/shpark/arrakeen) for notices, [clean-figures](https://github.com/shpark/clean-figures) for `/r explain` and the look of the catalog pages.
 
 1. `./install.sh` links the skills and makes `~/.local/state/pr-kit/config.json`.
 2. Fill in `account` and `repos` there.

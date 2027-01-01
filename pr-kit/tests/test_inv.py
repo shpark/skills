@@ -251,6 +251,31 @@ class Inv(unittest.TestCase):
         self.put(new=[item("fine-is-counted-in-cents", "Money is an integer.", near={"INV-SHELF-0001": "units"})])
         self.assertIn("INV-LEND-0002", self.items())         # the merged number is not used again
 
+    def test_look_of_clean_figures(self):
+        """With the skill its files come beside the pages. Without it, or with half of it, the pages need nothing."""
+        self.put(new=[item()])
+        assets, pages = self.w / ".claude/skills/clean-figures/assets", catalog.folder() / "pages"
+        names = (*draw.STYLES, draw.LICENCE)
+
+        def drawn():
+            out = self.run_inv("draw")
+            self.assertEqual((out.returncode, out.stderr), (0, ""))
+            return [(pages / f).read_text() for f in ("index.html", "INV-LEND-0001.html")]
+        with mock.patch.dict(os.environ, HOME=str(self.w)):
+            for text in drawn():
+                self.assertNotIn("stylesheet", text)
+            assets.mkdir(parents=True)
+            for name in names:
+                (assets / name).write_text(f"/* {name} */")
+            for text in drawn():
+                self.assertIn('data-theme="catppuccin-latte"', text)
+                self.assertEqual([n for n in draw.STYLES if f'href="{n}"' in text], list(draw.STYLES))
+            self.assertEqual([(pages / n).read_text() for n in names], [f"/* {n} */" for n in names])
+            (assets / draw.STYLES[0]).unlink()
+            for text in drawn():
+                self.assertNotIn("stylesheet", text)
+            self.assertFalse([n for n in names if (pages / n).exists()])
+
     def test_11_tidy_repeats_until_done(self):
         self.put(new=[item()])
         self.pr(1, merged="2030-01-06T00:00:00Z", base="release")

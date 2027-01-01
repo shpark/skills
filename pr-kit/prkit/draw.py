@@ -2,23 +2,34 @@
 import re
 import shutil
 from html import escape as esc
+from pathlib import Path
 
 from .catalog import GRADES, find_item, folder, grade, replace_file
 
-CSS = """:root{color-scheme:light dark;--fg:#1c1c1c;--bg:#fff;--soft:#666;--line:#d5d5d5;--fill:#f5f5f5;--link:#0b57b0;--bad:#b3261e}
+# The look is that of the skill clean-figures. Its files are copied beside the pages, the licence because of the fonts.
+STYLES = ("clean-figures.css", "catppuccin-fonts.css", "catppuccin.css")
+LICENCE = "catppuccin-fonts-LICENSE.txt"
+THEMED = ":root{--fg:var(--ink);--bg:var(--figure-bg);--soft:color-mix(in srgb,var(--ink) 85%,var(--figure-bg));--line:var(--edge);--fill:var(--panel);--link:var(--links);--bad:var(--figure-red)}"
+# Without the skill: the same page in black and grey.
+PLAIN = """:root{color-scheme:light dark;--fg:#1c1c1c;--bg:#fff;--soft:#666;--line:#d5d5d5;--fill:#f5f5f5;--link:#0b57b0;--bad:#b3261e}
 @media(prefers-color-scheme:dark){:root{--fg:#e6e6e6;--bg:#161616;--soft:#a0a0a0;--line:#3a3a3a;--fill:#222;--link:#8ab8f5;--bad:#ff8a80}}
-*{box-sizing:border-box}body{margin:0 auto;max-width:1100px;padding:24px 20px 80px;font:16px/1.55 system-ui,"Noto Sans KR",sans-serif;color:var(--fg);background:var(--bg);overflow-wrap:anywhere}
-a{color:var(--link)}h1{font-size:1.6rem;line-height:1.35;margin:.4em 0}h2{font-size:1.15rem;margin:2em 0 .5em}
-table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}thead th{background:var(--fill)}
-.count{width:auto}.count td{text-align:right}.m{display:none}.soft{color:var(--soft);font-size:.875rem}.bad{color:var(--bad)}
-.list{table-layout:fixed}.g{width:88px}.g span{position:sticky;top:56px;display:block}.id{width:132px}.by{width:26%}.src{width:130px}
-.bar{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0;display:flex;gap:8px;flex-wrap:wrap}
-button,.up{font:inherit;min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);text-decoration:none;display:inline-flex;align-items:center}
+body{font-family:system-ui,"Noto Sans KR",sans-serif;color:var(--fg);background:var(--bg)}a{color:var(--link)}
+table.data{border-collapse:collapse;width:100%;font-size:15px}table.data :is(th,td){padding:4px 9px;text-align:right;vertical-align:top}
+table.data :is(tbody th,thead th:first-child,.text){text-align:left}table.data thead th{border-bottom:1.6px solid}"""
+# Only what these pages need beyond that: widths, lines between items, the grade buttons, and a list instead of a table on a phone.
+LAYOUT = """*{box-sizing:border-box}body{margin:0 auto;max-width:1100px;padding:24px 20px 80px;font-size:16px;line-height:1.55;overflow-wrap:anywhere}
+h1{font-size:1.6rem;line-height:1.35;margin:.4em 0}h2{font-size:1.15rem;margin:2em 0 .5em}
+table.data.count{width:auto}.m{display:none}.soft{color:var(--soft);font-size:.875rem}.bad{color:var(--bad)}
+table.data:is(.list,.info){table-layout:fixed}table.data:is(.list,.info) :is(th,td){white-space:normal;padding-block:7px}
+.info tr+tr>*{border-top:1px solid var(--line)!important}@media(min-width:720.02px){.list :is(tbody+tbody tr:first-child,tr+tr)>*{border-top:1px solid var(--line)!important}}
+.g{width:88px}.g span{position:sticky;top:56px;display:block}.id{width:136px}.by{width:26%}.src{width:130px}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0;gap:8px;flex-wrap:wrap}
+button,.up{font:inherit;min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--fg);text-decoration:none;display:inline-flex;align-items:center}
 button{cursor:pointer}button[aria-pressed=true]{background:var(--fg);color:var(--bg)}:focus-visible{outline:2px solid var(--link);outline-offset:2px}
-tr{scroll-margin-top:64px}tr:target{background:var(--fill)}.js .bar{display:flex}.bar{display:none}.hide{display:none!important}
-.info{table-layout:fixed}.info th{width:160px;background:var(--fill)}img{max-width:100%}blockquote{margin:.3em 0;padding-left:12px;border-left:3px solid var(--line)}
-@media(max-width:720px){body{padding:16px 14px 60px}.list thead{display:none}.list,.list tbody,.list tr{display:block}.list td{display:block;width:auto;border:0;padding:3px 0}
-.list tr{border-bottom:1px solid var(--line);padding:8px 0}.list th.g{display:none}.list .m{display:inline}.list td[data-l]:not([data-l=""])::before{content:attr(data-l) ": ";color:var(--soft)}.info th{width:104px}}"""
+tr{scroll-margin-top:64px}.list tr:target>td{background:var(--fill)}.js .bar{display:flex}.bar{display:none}.hide{display:none!important}
+.info th{width:160px}img{max-width:100%}blockquote{margin:.3em 0;padding-left:12px;border-left:3px solid var(--line)}
+@media(max-width:720px){body{padding:16px 14px 60px}.list thead{display:none}table.data.list,.list tbody,.list tr{display:block}table.data.list td{display:block;width:auto;border:0!important;padding:3px 0}
+.list tr{border-bottom:1px solid var(--line)!important;padding:8px 0}table.data.list th.g{display:none}.list .m{display:inline}.list td[data-l]:not([data-l=""])::before{content:attr(data-l) ": ";color:var(--soft)}.info th{width:104px}}"""
 
 SCRIPT = """(()=>{const K='inv-grades',root=document.documentElement,bs=[...document.querySelectorAll('button[data-g]')];
 let on;try{on=JSON.parse(localStorage.getItem(K))}catch(e){}if(!Array.isArray(on))on=['Critical','Major'];root.classList.add('js');
@@ -32,9 +43,20 @@ if(g&&!on.includes(g.dataset.g)){on=[...on,g.dataset.g]}show();if(t)t.scrollInto
 LABEL = {"holds": "no known violation", "violated": "violated", "pending": "only in an open PR", "candidate": "not agreed yet", "retired": "retired"}
 
 
-def page(title, body):
-    return ('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            f"<title>{esc(title)}</title><style>{CSS}</style></head><body>\n{body}\n</body></html>\n")
+def look():
+    """The files of clean-figures, by name. Empty if the skill, or a file of it, is not there."""
+    assets = Path.home() / ".claude/skills/clean-figures/assets"
+    try:
+        return {name: (assets / name).read_text(encoding="utf-8") for name in (*STYLES, LICENCE)}
+    except FileNotFoundError:
+        return {}
+
+
+def page(title, body, themed):
+    theme = ' data-theme="catppuccin-latte"' if themed else ""
+    links = "".join(f'<link rel="stylesheet" href="{name}">' for name in STYLES) if themed else ""
+    return (f'<!DOCTYPE html>\n<html lang="en"{theme}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            f"<title>{esc(title)}</title>{links}<style>{THEMED if themed else PLAIN}\n{LAYOUT}</style></head><body>\n{body}\n</body></html>\n")
 
 
 def link(url, text):
@@ -59,11 +81,11 @@ def sources(item, limit=None):
     return text + (f" and {len(rows) - limit} more" if limit and len(rows) > limit else "")
 
 
-def index(items, domains):
+def index(items, domains, themed):
     used = [i for i in items if i["status"] != "retired"]
     at = {i["id"]: grade(i, domains) for i in used}
     out = [f"<h1>Invariants</h1><p>What must hold however the code changes. {len(used)} in use.</p>",
-           '<table class="count"><thead><tr><th>Domain</th>' + "".join(f"<th>{g}</th>" for g in GRADES) + "</tr></thead><tbody>"]
+           '<table class="data count"><thead><tr><th>Domain</th>' + "".join(f"<th>{g}</th>" for g in GRADES) + "</tr></thead><tbody>"]
     for name, d in domains["domains"].items():
         n = [sum(i["domain"] == name and at[i["id"]] == g for i in used) for g in GRADES]
         out.append(f'<tr><th><a href="#d-{esc(name)}">{esc(d.get("title", name))}</a></th>' + "".join(f"<td>{x}</td>" for x in n) + "</tr>")
@@ -74,16 +96,16 @@ def index(items, domains):
         also = [i for i in used if name in i["also"]]
         out.append(f'<section><h2 id="d-{esc(name)}">{esc(d.get("title", name))}</h2>')
         out.append(f'<p class="soft none{" hide" if mine else ""}">{"Nothing in the chosen grades." if mine else "Nothing yet."}</p>')
-        out.append('<table class="list"><thead><tr><th class="g">Grade</th><th class="id">ID</th><th>Invariant</th><th class="by">When broken</th><th class="src">Sources</th></tr></thead>'
+        out.append('<table class="data list"><thead><tr><th class="g">Grade</th><th class="text id">ID</th><th class="text">Invariant</th><th class="text by">When broken</th><th class="text src">Sources</th></tr></thead>'
                    if mine else "<table hidden>")
         for g in GRADES:
             rows = [i for i in mine if at[i["id"]] == g]
             for n, i in enumerate(rows):
                 out.append((f'<tbody data-g="{g}">' if not n else "") + f'<tr id="{i["id"]}">' +
                            (f'<th class="g" rowspan="{len(rows)}"><span>{g}</span></th>' if not n else "") +
-                           f'<td class="id"><a href="{i["id"]}.html">{i["id"]}</a><b class="m"> · {g}</b></td><td>{esc(i["statement"])}<br><span class="soft">{status(i)}'
-                           + (f' · {esc(i["scope"])}' if i["scope"] else "") + f'</span></td><td class="by" data-l="When broken">{esc(i["impact_why"])}</td>'
-                           f'<td class="src" data-l="Sources">{sources(i, 3)}</td></tr>' + ("</tbody>" if n == len(rows) - 1 else ""))
+                           f'<td class="text id"><a href="{i["id"]}.html">{i["id"]}</a><b class="m"> · {g}</b></td><td class="text">{esc(i["statement"])}<br><span class="soft">{status(i)}'
+                           + (f' · {esc(i["scope"])}' if i["scope"] else "") + f'</span></td><td class="text by" data-l="When broken">{esc(i["impact_why"])}</td>'
+                           f'<td class="text src" data-l="Sources">{sources(i, 3)}</td></tr>' + ("</tbody>" if n == len(rows) - 1 else ""))
         out.append("</table>")
         if also:
             out.append('<p class="soft">Also here: ' + ", ".join(f'<a href="#{i["id"]}">{i["id"]}</a> {esc(i["statement"])}' for i in also) + "</p>")
@@ -91,7 +113,7 @@ def index(items, domains):
     gone = [i for i in items if i["status"] == "retired"]
     if gone:
         out.append('<h2>Retired</h2><p class="soft">' + ", ".join(f'<a href="{i["id"]}.html">{i["id"]}</a>' for i in gone) + "</p>")
-    return page("Invariants", "\n".join(out) + f"<script>{SCRIPT}</script>")
+    return page("Invariants", "\n".join(out) + f"<script>{SCRIPT}</script>", themed)
 
 
 def history(item):
@@ -110,7 +132,7 @@ def change(c):
     return f"{esc(c['what'])}{': ' + esc(c['why']) if c.get('why') else ''}{old}"
 
 
-def item_page(item, items, domains, figure):
+def item_page(item, items, domains, figure, themed):
     g = grade(item, domains)
     title = lambda d: esc(domains["domains"].get(d, {}).get("title", d))
     back = f"#{item['id']}" if item["status"] != "retired" else ""
@@ -121,7 +143,7 @@ def item_page(item, items, domains, figure):
     rows = [("Scope", esc(item["scope"])), ("Domain", ", ".join(title(d) for d in [item["domain"], *item["also"]])),
             ("Impact", esc(item["impact"])), ("Recovery", esc(item["recovery"])), ("First seen in", esc(item["detection"])),
             ("Broken by", esc(item["broken_by"])), ("Name", esc(item["key"])), ("Sources", sources(item))]
-    out.append('<table class="info"><tbody>' + "".join(f"<tr><th>{a}</th><td>{b}</td></tr>" for a, b in rows if b) + "</tbody></table>")
+    out.append('<table class="data info"><tbody>' + "".join(f"<tr><th>{a}</th><td class=\"text\">{b}</td></tr>" for a, b in rows if b) + "</tbody></table>")
     if item["proposals"]:
         out.append("<h2>Proposed</h2><ul>" + "".join(
             f"<li><b>{esc(p['change'])}</b>{': ' + esc(p['to']) if p.get('to') else ''}<br><span class=\"soft\">{esc(p['why'])}"
@@ -138,30 +160,32 @@ def item_page(item, items, domains, figure):
         out.append("<h2>Must hold first</h2><ul>" + "".join(
             f'<li><a href="{by[d["key"]]["id"]}.html">{by[d["key"]]["id"]}</a> {esc(by[d["key"]]["statement"])}<br><span class="soft">{esc(d["why"])}</span></li>'
             for d in item["depends_on"]) + "</ul>")
-    return page(f"{item['id']} {item['statement'][:60]}", "\n".join(out))
+    return page(f"{item['id']} {item['statement'][:60]}", "\n".join(out), themed)
 
 
 def draw(items, redirects, domains):
     """Write all pages. Call it with the catalog locked, so that an older state never replaces a newer one."""
     target, figures = folder() / "pages", folder() / "figures"
     target.mkdir(parents=True, exist_ok=True)
-    files = {"index.html": index(items, domains)}
+    styles = look()
+    themed = bool(styles)
+    files = {**styles, "index.html": index(items, domains, themed)}
     for i in items:
         figure = figures / f"{i['id']}.svg"
-        files[f"{i['id']}.html"] = item_page(i, items, domains, figure.exists())
+        files[f"{i['id']}.html"] = item_page(i, items, domains, figure.exists(), themed)
         if figure.exists():
             shutil.copyfile(figure, target / figure.name)
         else:
             (target / figure.name).unlink(missing_ok=True)
     for old in redirects:
         new = find_item(items, redirects, old)["id"]
-        files[f"{old}.html"] = page(old, f'<meta http-equiv="refresh" content="0;url={new}.html"><p>{old} is now <a href="{new}.html">{new}</a>.</p>')
+        files[f"{old}.html"] = page(old, f'<meta http-equiv="refresh" content="0;url={new}.html"><p>{old} is now <a href="{new}.html">{new}</a>.</p>', themed)
     for name, text in files.items():
         if not (target / name).exists() or (target / name).read_text() != text:
             replace_file(target / name, text)
-    for left in target.glob("INV-*.html"):
+    for left in (*target.glob("INV-*.html"), *(target / name for name in (*STYLES, LICENCE))):
         if left.name not in files:
-            left.unlink()
+            left.unlink(missing_ok=True)
     return target / "index.html"
 
 
